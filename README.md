@@ -288,6 +288,45 @@ await lero.optOuts.adicionar({ telefone: '+5511984213307', motivo: 'Pediu por e-
 await lero.optOuts.remover('+5511984213307')
 ```
 
+O contato também sai sozinho mandando uma palavra de saída. Quando SAIR pode aparecer nas conversas com outro sentido, troque as palavras do cliente:
+só a lista vale, com o símbolo da frente (com `#sair`, `@sair` e `sair` não tiram da lista; `#SAIR!` tira), e a palavra principal aparece nos textos automáticos ("Se mudar de ideia, responda #VOLTAR.").
+
+```ts
+import { LeroLero } from '@lerolero/sdk'
+
+const lero = LeroLero()
+
+await lero.clientes.salvarCompliance('clinica-sorriso', {
+  saidaBloqueiaSoMarketing: false,
+  modoDasPalavras: 'personalizado',
+  palavrasDeSaida: ['#sair'],
+  palavrasDeVolta: ['#voltar'],
+  palavraPrincipalDeSaida: '#sair',
+  palavraPrincipalDeVolta: '#voltar',
+})
+```
+
+Para tirar uma palavra do padrão que o cliente usa para outra função (por exemplo `cancelar`, para cancelar uma
+consulta), parta da lista atual e tire só ela. Daí em diante "cancelar" chega como `message.received` e o contato
+continua recebendo.
+
+```ts
+import { LeroLero } from '@lerolero/sdk'
+
+const lero = LeroLero()
+
+const atual = await lero.clientes.compliance('clinica-sorriso')
+if (atual.sucesso) {
+  await lero.clientes.salvarCompliance('clinica-sorriso', {
+    saidaBloqueiaSoMarketing: atual.dados.saidaBloqueiaSoMarketing,
+    textoConfirmacaoSaida: atual.dados.textoSaidaPadrao ? null : atual.dados.textoConfirmacaoSaida,
+    textoConfirmacaoVolta: atual.dados.textoVoltaPadrao ? null : atual.dados.textoConfirmacaoVolta,
+    modoDasPalavras: 'personalizado',
+    palavrasDeSaida: atual.dados.palavrasDeSaida.filter((p) => p !== 'cancelar'),
+  })
+}
+```
+
 </details>
 
 <details>
@@ -511,15 +550,15 @@ você.
 
 ## O que a v1 cobre
 
-| Recurso          | Métodos                                   | Rotas                  |
-| ---------------- | ----------------------------------------- | ---------------------- |
-| `lero.mensagens` | `enviar`, `obter`, `cancelar`             | `/v1/messages`         |
-| `lero.midias`    | `subir`, `obter`, `baixar`                | `/v1/media`            |
-| `lero.templates` | `criar`, `listar`, `obter`                | `/v1/templates`        |
-| `lero.conversas` | `janela`                                  | `/v1/conversas/janela` |
-| `lero.optOuts`   | `adicionar`, `remover`                    | `/v1/opt-outs`         |
-| `lero.clientes`  | `criar`, `listar`, `obter`                | `/v1/clientes`         |
-| `lero.webhooks`  | `criar`, `listar`, `remover`, `verificar` | `/v1/webhooks`         |
+| Recurso          | Métodos                                                      | Rotas                  |
+| ---------------- | ------------------------------------------------------------ | ---------------------- |
+| `lero.mensagens` | `enviar`, `obter`, `cancelar`                                | `/v1/messages`         |
+| `lero.midias`    | `subir`, `obter`, `baixar`                                   | `/v1/media`            |
+| `lero.templates` | `criar`, `listar`, `obter`                                   | `/v1/templates`        |
+| `lero.conversas` | `janela`                                                     | `/v1/conversas/janela` |
+| `lero.optOuts`   | `adicionar`, `remover`                                       | `/v1/opt-outs`         |
+| `lero.clientes`  | `criar`, `listar`, `obter`, `compliance`, `salvarCompliance` | `/v1/clientes`         |
+| `lero.webhooks`  | `criar`, `listar`, `remover`, `verificar`                    | `/v1/webhooks`         |
 
 Qualquer outra rota da API, com a mesma chave, retentativa e resultado sem exceção, pelo `lero.rest`:
 

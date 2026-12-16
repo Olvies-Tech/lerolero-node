@@ -94,6 +94,35 @@ const CASOS: Caso[] = [
     esperado: { metodo: 'GET', caminho: '/v1/clientes/clinica-sorriso' },
   },
   {
+    nome: 'clientes.compliance',
+    chamar: (lero) => lero.clientes.compliance('clinica-sorriso'),
+    esperado: { metodo: 'GET', caminho: '/v1/clientes/clinica-sorriso/compliance' },
+  },
+  {
+    nome: 'clientes.salvarCompliance',
+    chamar: (lero) =>
+      lero.clientes.salvarCompliance('clinica-sorriso', {
+        saidaBloqueiaSoMarketing: false,
+        modoDasPalavras: 'personalizado',
+        palavrasDeSaida: ['#sair'],
+        palavrasDeVolta: ['#voltar'],
+        palavraPrincipalDeSaida: '#sair',
+        palavraPrincipalDeVolta: '#voltar',
+      }),
+    esperado: {
+      metodo: 'PUT',
+      caminho: '/v1/clientes/clinica-sorriso/compliance',
+      corpo: {
+        saidaBloqueiaSoMarketing: false,
+        modoDasPalavras: 'personalizado',
+        palavrasDeSaida: ['#sair'],
+        palavrasDeVolta: ['#voltar'],
+        palavraPrincipalDeSaida: '#sair',
+        palavraPrincipalDeVolta: '#voltar',
+      },
+    },
+  },
+  {
     nome: 'webhooks.criar',
     chamar: (lero) => lero.webhooks.criar({ url: 'https://exemplo.com.br/lero', eventos: ['message.status_updated'] }),
     esperado: {

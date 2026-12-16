@@ -28581,6 +28581,952 @@
           }
         }
       }
+    },
+    "/v1/clientes/{cliente}/compliance": {
+      "get": {
+        "tags": [
+          "Clientes"
+        ],
+        "summary": "O compliance do cliente (PBI 305): se a saída bloqueia tudo ou só marketing, os textos de confirmação valendo e as\r\npalavras de saída e de volta que valem para ele (modo padrao, a lista do LeroLero, ou personalizado, a do\r\ncliente) com a palavra principal de cada uma, a citada nos textos automáticos.",
+        "parameters": [
+          {
+            "name": "cliente",
+            "in": "path",
+            "description": "Id do cliente (cli_, id externo ou GUID).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplianceResponseResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplianceResponseResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplianceResponseResponseApi"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Clientes"
+        ],
+        "summary": "Grava o compliance do cliente. saidaBloqueiaSoMarketing é obrigatório; texto vazio volta para o padrão. Sem\r\nmodoDasPalavras, as palavras ficam como estão. personalizado sem as listas começa com a cópia do padrão (ou mantém\r\na lista gravada); as listas não podem ficar vazias, nem ter palavra repetida ou nas duas, e a palavra principal tem\r\nde estar na sua lista. padrao descarta a lista personalizada. O botão Parar de receber vale em qualquer modo.",
+        "parameters": [
+          {
+            "name": "cliente",
+            "in": "path",
+            "description": "Id do cliente (cli_, id externo ou GUID).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "As opções.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalvarComplianceRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalvarComplianceRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalvarComplianceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplianceResponseResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplianceResponseResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplianceResponseResponseApi"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -32742,6 +33688,145 @@
                 }
               }
             },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ComplianceResponse": {
+        "type": "object",
+        "properties": {
+          "cliente": {
+            "$ref": "#/components/schemas/ClienteDaMensagemResponse"
+          },
+          "saidaBloqueiaSoMarketing": {
+            "type": "boolean"
+          },
+          "textoConfirmacaoSaida": {
+            "type": "string",
+            "nullable": true
+          },
+          "textoConfirmacaoVolta": {
+            "type": "string",
+            "nullable": true
+          },
+          "textoSaidaPadrao": {
+            "type": "boolean"
+          },
+          "textoVoltaPadrao": {
+            "type": "boolean"
+          },
+          "palavrasDeSaida": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "palavrasDeVolta": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "modoDasPalavras": {
+            "type": "string",
+            "nullable": true
+          },
+          "palavraPrincipalDeSaida": {
+            "type": "string",
+            "nullable": true
+          },
+          "palavraPrincipalDeVolta": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ComplianceResponseResponseApi": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ComplianceResponse"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "required": [
+                "code",
+                "description",
+                "type"
+              ],
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "example": "EXM-0002"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "integer",
+                  "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                  "format": "int32"
+                },
+                "field": {
+                  "type": "string",
+                  "description": "Campo que causou o erro, quando o erro é de um campo",
+                  "nullable": true
+                }
+              }
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "SalvarComplianceRequest": {
+        "type": "object",
+        "properties": {
+          "saidaBloqueiaSoMarketing": {
+            "type": "boolean"
+          },
+          "textoConfirmacaoSaida": {
+            "type": "string",
+            "nullable": true
+          },
+          "textoConfirmacaoVolta": {
+            "type": "string",
+            "nullable": true
+          },
+          "modoDasPalavras": {
+            "type": "string",
+            "nullable": true
+          },
+          "palavrasDeSaida": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "palavrasDeVolta": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "palavraPrincipalDeSaida": {
+            "type": "string",
+            "nullable": true
+          },
+          "palavraPrincipalDeVolta": {
+            "type": "string",
+            "nullable": true
+          },
+          "cliente": {
+            "type": "string",
             "nullable": true
           }
         },

@@ -14199,6 +14199,480 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/clientes/{cliente}/compliance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** O compliance do cliente (PBI 305): se a saída bloqueia tudo ou só marketing, os textos de confirmação valendo e as
+         *     palavras de saída e de volta que valem para ele (modo padrao, a lista do LeroLero, ou personalizado, a do
+         *     cliente) com a palavra principal de cada uma, a citada nos textos automáticos. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Id do cliente (cli_, id externo ou GUID). */
+                    cliente: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ComplianceResponseResponseApi"];
+                        "application/json": components["schemas"]["ComplianceResponseResponseApi"];
+                        "text/json": components["schemas"]["ComplianceResponseResponseApi"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Bad Gateway */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+            };
+        };
+        /** Grava o compliance do cliente. saidaBloqueiaSoMarketing é obrigatório; texto vazio volta para o padrão. Sem
+         *     modoDasPalavras, as palavras ficam como estão. personalizado sem as listas começa com a cópia do padrão (ou mantém
+         *     a lista gravada); as listas não podem ficar vazias, nem ter palavra repetida ou nas duas, e a palavra principal tem
+         *     de estar na sua lista. padrao descarta a lista personalizada. O botão Parar de receber vale em qualquer modo. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Id do cliente (cli_, id externo ou GUID). */
+                    cliente: string;
+                };
+                cookie?: never;
+            };
+            /** @description As opções. */
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SalvarComplianceRequest"];
+                    "text/json": components["schemas"]["SalvarComplianceRequest"];
+                    "application/*+json": components["schemas"]["SalvarComplianceRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ComplianceResponseResponseApi"];
+                        "application/json": components["schemas"]["ComplianceResponseResponseApi"];
+                        "text/json": components["schemas"]["ComplianceResponseResponseApi"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Bad Gateway */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -15568,6 +16042,45 @@ export interface components {
                 /** @description Campo que causou o erro, quando o erro é de um campo */
                 field?: string | null;
             }[] | null;
+        };
+        ComplianceResponse: {
+            cliente?: components["schemas"]["ClienteDaMensagemResponse"];
+            saidaBloqueiaSoMarketing?: boolean;
+            textoConfirmacaoSaida?: string | null;
+            textoConfirmacaoVolta?: string | null;
+            textoSaidaPadrao?: boolean;
+            textoVoltaPadrao?: boolean;
+            palavrasDeSaida?: string[] | null;
+            palavrasDeVolta?: string[] | null;
+            modoDasPalavras?: string | null;
+            palavraPrincipalDeSaida?: string | null;
+            palavraPrincipalDeVolta?: string | null;
+        };
+        ComplianceResponseResponseApi: {
+            data?: components["schemas"]["ComplianceResponse"];
+            errors?: {
+                /** @example EXM-0002 */
+                code: string;
+                description: string;
+                /**
+                 * Format: int32
+                 * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                 */
+                type: number;
+                /** @description Campo que causou o erro, quando o erro é de um campo */
+                field?: string | null;
+            }[] | null;
+        };
+        SalvarComplianceRequest: {
+            saidaBloqueiaSoMarketing?: boolean;
+            textoConfirmacaoSaida?: string | null;
+            textoConfirmacaoVolta?: string | null;
+            modoDasPalavras?: string | null;
+            palavrasDeSaida?: string[] | null;
+            palavrasDeVolta?: string[] | null;
+            palavraPrincipalDeSaida?: string | null;
+            palavraPrincipalDeVolta?: string | null;
+            cliente?: string | null;
         };
     };
     responses: never;

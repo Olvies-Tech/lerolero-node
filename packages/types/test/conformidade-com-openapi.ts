@@ -4,6 +4,7 @@
 import type {
   AchadoDoRevisor,
   Cliente,
+  ComplianceDoCliente,
   Envio,
   EventoDaLinhaDoTempo,
   JanelaDoTelefone,
@@ -12,6 +13,7 @@ import type {
   MensagemEnfileirada,
   Midia,
   NovoCliente,
+  NovoCompliance,
   NovoOptOut,
   NovoTemplate,
   NovoWebhook,
@@ -66,6 +68,8 @@ type Respostas = [
   Confere<MesmosCampos<Esquemas['OptOutResponse'], OptOut>>,
   Confere<CabeNoGerado<Esquemas['OptOutResponse'], OptOut>>,
   Confere<MesmosCampos<Esquemas['ClienteResponse'], Cliente>>,
+  Confere<MesmosCampos<Esquemas['ComplianceResponse'], ComplianceDoCliente>>,
+  Confere<CabeNoGerado<Esquemas['ComplianceResponse'], ComplianceDoCliente>>,
   Confere<MesmosCampos<Esquemas['ResumoDoClienteResponse'], ResumoDoCliente>>,
   Confere<MesmosCampos<Esquemas['WebhookEndpointResponse'], Webhook>>,
   Confere<CabeNoGerado<Esquemas['WebhookEndpointResponse'], Webhook>>,
@@ -79,6 +83,8 @@ type Pedidos = [
   Confere<MesmosCampos<Esquemas['RegistrarOptOutRequest'], NovoOptOut>>,
   Confere<CabeNoGerado<Esquemas['RegistrarOptOutRequest'], NovoOptOut>>,
   Confere<MesmosCampos<Esquemas['CriarClienteRequest'], NovoCliente>>,
+  Confere<MesmosCampos<Omit<Esquemas['SalvarComplianceRequest'], 'cliente'>, NovoCompliance>>,
+  Confere<CabeNoGerado<Esquemas['SalvarComplianceRequest'], NovoCompliance>>,
   Confere<MesmosCampos<Esquemas['CriarWebhookRequest'], NovoWebhook>>,
   Confere<CabeNoGerado<Esquemas['CriarWebhookRequest'], NovoWebhook>>,
 ]
