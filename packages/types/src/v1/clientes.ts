@@ -145,6 +145,18 @@ export interface Cliente {
   limite: Limite | null
   mes: MesDoCliente | null
   atividade: AtividadeDoCliente[] | null
+  /** Ligado, abrir a conversa no painel mostra ao contato os tiques azuis. Nasce `false`. */
+  mostrarLeituraAoContato: boolean
+}
+
+/** O que muda no cliente: só os campos enviados; texto vazio limpa o id externo, o telefone ou o site. */
+export interface EdicaoDoCliente {
+  nome?: string
+  idExterno?: string
+  telefone?: string
+  site?: string
+  /** Liga ou desliga os tiques azuis quando alguém do time abre a conversa no painel. */
+  mostrarLeituraAoContato?: boolean
 }
 
 /** `padrao`: as palavras do LeroLero (sair e voltar como principais). `personalizado`: só a lista do cliente vale. */

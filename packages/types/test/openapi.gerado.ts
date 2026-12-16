@@ -4473,8 +4473,10 @@ export interface paths {
          *     Mensagem livre (sem template), só com a janela de 24h aberta (o contato escreveu nas últimas 24h para esse
          *     número; consulte em POST /v1/conversas/janela): mande um só destes no lugar de template: texto (até 4096
          *     caracteres), midia { mediaId, legenda, nome }, interativo { texto, botoes [{ id, titulo }] } (1 a 3 botões),
-         *     localizacao { latitude, longitude, nome, endereco } ou reacao { mensagemId, emoji }. Com a janela fechada, EXM-0002
-         *     com a data da última mensagem do contato. Sai como service.
+         *     localizacao { latitude, longitude, nome, endereco }, reacao { mensagemId, emoji } ou contato { nome, telefones
+         *     [{ numero, tipo }], emails, empresa, site } (o cartão que o contato salva na agenda; tipo do telefone: celular,
+         *     principal, casa, trabalho ou iphone). Com a janela fechada, EXM-0002 com a data da última mensagem do contato. Sai
+         *     como service.
          *
          *     Exemplo:
          *
@@ -4758,8 +4760,9 @@ export interface paths {
          * Consulta a mensagem pelo id (msg_...), com a linha do tempo.
          * @description Traz o status atual (queued, sending, sent, delivered, read ou failed), a linha
          *     do tempo com o horário de cada evento (eventos atrasados aparecem sem mudar o status), o erro com código e
-         *     descrição, a resposta de botão do contato, o custo e a metadata do envio. Mensagem de outra conta, ou de um
-         *     cliente fora do escopo da chave, dá EXM-0009 como a que não existe.
+         *     descrição, a resposta de botão do contato, o custo e a metadata do envio. O bloco numero traz o id (num_...) e o
+         *     telefone do número em que a mensagem saiu ou chegou: mande o id no campo numero do envio para responder pela
+         *     mesma linha. Mensagem de outra conta, ou de um cliente fora do escopo da chave, dá EXM-0009 como a que não existe.
          */
         get: {
             parameters: {
@@ -5214,6 +5217,269 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/messages/{id}/lida": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Marca como lida uma mensagem que o contato mandou: ele vê os tiques azuis. Com digitando, vê também "digitando...".
+         * @description Use no robô que responde pela API: recebeu (message.received), marca como lida com { "digitando": true } e
+         *     responde. O "digitando..." some quando a resposta chega ou depois de 25 segundos. Também zera as não lidas da
+         *     conversa no painel. O corpo é opcional.
+         *
+         *     Só mensagem recebida: a enviada dá 422 com EXM-0013. Mensagem de outra conta, de cliente fora do escopo da chave
+         *     ou do outro ambiente dá 404 com EXM-0009. A Meta só aceita mensagem dos últimos 30 dias (EXM-0014). Número
+         *     desconectado dá EXN-0001. Repetir a chamada é seguro: responde 200 de novo. Com lero_test_ quem responde é o
+         *     Simulador e nada vai para a Meta.
+         *
+         *     Exemplo:
+         *
+         *         curl https://api.lerolero.tech/v1/messages/msg_4kd8s2m9x7q3w5e1r6t2y8u4/lida \
+         *           -H "Authorization: Bearer lero_test_..." \
+         *           -H "Content-Type: application/json" \
+         *           -d '{ "digitando": true }'
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Id da mensagem recebida (msg_...). */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            /** @description digitando: true para mostrar também "digitando..." ao contato. */
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["MarcarMensagemComoLidaRequest"];
+                    "text/json": components["schemas"]["MarcarMensagemComoLidaRequest"];
+                    "application/*+json": components["schemas"]["MarcarMensagemComoLidaRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["MensagemLidaResponseResponseApi"];
+                        "application/json": components["schemas"]["MensagemLidaResponseResponseApi"];
+                        "text/json": components["schemas"]["MensagemLidaResponseResponseApi"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Bad Gateway */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+            };
+        };
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -14816,6 +15082,7 @@ export interface components {
             limite?: components["schemas"]["LimiteResponse"];
             mes?: components["schemas"]["MesDoClienteResponse"];
             atividade?: components["schemas"]["AtividadeDoClienteResponse"][] | null;
+            mostrarLeituraAoContato?: boolean;
         };
         ClienteResponsePaginacaoResponseDto: {
             /** Format: int64 */
@@ -15026,6 +15293,7 @@ export interface components {
             idExterno?: string | null;
             telefone?: string | null;
             site?: string | null;
+            mostrarLeituraAoContato?: boolean | null;
             cliente?: string | null;
         };
         EditarContatoRequest: {
@@ -15101,6 +15369,7 @@ export interface components {
             interativo?: components["schemas"]["InterativoRequest"];
             localizacao?: components["schemas"]["LocalizacaoRequest"];
             reacao?: components["schemas"]["ReacaoRequest"];
+            contato?: components["schemas"]["ContatoRequest"];
         };
         ErroDaMensagemResponse: {
             code?: string | null;
@@ -16081,6 +16350,40 @@ export interface components {
             palavraPrincipalDeSaida?: string | null;
             palavraPrincipalDeVolta?: string | null;
             cliente?: string | null;
+        };
+        ContatoRequest: {
+            nome?: string | null;
+            telefones?: components["schemas"]["TelefoneDoContatoRequest"][] | null;
+            emails?: string[] | null;
+            empresa?: string | null;
+            site?: string | null;
+        };
+        MarcarMensagemComoLidaRequest: {
+            digitando?: boolean | null;
+        };
+        MensagemLidaResponse: {
+            id?: string | null;
+            lida?: boolean;
+            digitando?: boolean;
+        };
+        MensagemLidaResponseResponseApi: {
+            data?: components["schemas"]["MensagemLidaResponse"];
+            errors?: {
+                /** @example EXM-0002 */
+                code: string;
+                description: string;
+                /**
+                 * Format: int32
+                 * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                 */
+                type: number;
+                /** @description Campo que causou o erro, quando o erro é de um campo */
+                field?: string | null;
+            }[] | null;
+        };
+        TelefoneDoContatoRequest: {
+            numero?: string | null;
+            tipo?: string | null;
         };
     };
     responses: never;

@@ -273,6 +273,36 @@ await lero.mensagens.enviar(
 </details>
 
 <details>
+<summary><b>Robô: marcar como lida, mostrar digitando e responder</b></summary>
+
+<br>
+
+Chegou o `message.received`: marque como lida com `digitando` (o contato vê os tiques azuis e "digitando...") e
+responda. O "digitando..." some quando a resposta chega ou depois de 25 segundos. Mensagem enviada volta `EXM-0013`.
+
+```ts
+import { LeroLero } from '@lerolero/sdk'
+
+const lero = LeroLero()
+const recebida = { id: 'msg_4kd8s2m9x7q3w5e1r6t2y8u4', telefone: '+5511993185520' } as const
+
+await lero.mensagens.marcarComoLida(recebida.id, { digitando: true })
+
+await lero.mensagens.enviar({ to: recebida.telefone, texto: 'Abrimos sábado das 8h às 12h.' })
+
+// Dentro da mesma janela, um cartão que o contato salva na agenda:
+await lero.mensagens.enviar({
+  to: recebida.telefone,
+  contato: { nome: 'Recepção Clínica Sorriso', telefones: [{ numero: '+5511984213307', tipo: 'trabalho' }] },
+})
+
+// Para quem atende pelo painel: abrir a conversa já mostra os tiques azuis.
+await lero.clientes.editar('clinica-sorriso', { mostrarLeituraAoContato: true })
+```
+
+</details>
+
+<details>
 <summary><b>Opt-out: o contato pediu para sair</b></summary>
 
 <br>
@@ -550,15 +580,15 @@ você.
 
 ## O que a v1 cobre
 
-| Recurso          | Métodos                                                      | Rotas                  |
-| ---------------- | ------------------------------------------------------------ | ---------------------- |
-| `lero.mensagens` | `enviar`, `obter`, `cancelar`                                | `/v1/messages`         |
-| `lero.midias`    | `subir`, `obter`, `baixar`                                   | `/v1/media`            |
-| `lero.templates` | `criar`, `listar`, `obter`                                   | `/v1/templates`        |
-| `lero.conversas` | `janela`                                                     | `/v1/conversas/janela` |
-| `lero.optOuts`   | `adicionar`, `remover`                                       | `/v1/opt-outs`         |
-| `lero.clientes`  | `criar`, `listar`, `obter`, `compliance`, `salvarCompliance` | `/v1/clientes`         |
-| `lero.webhooks`  | `criar`, `listar`, `remover`, `verificar`                    | `/v1/webhooks`         |
+| Recurso          | Métodos                                                                | Rotas                  |
+| ---------------- | ---------------------------------------------------------------------- | ---------------------- |
+| `lero.mensagens` | `enviar`, `obter`, `cancelar`, `marcarComoLida`                        | `/v1/messages`         |
+| `lero.midias`    | `subir`, `obter`, `baixar`                                             | `/v1/media`            |
+| `lero.templates` | `criar`, `listar`, `obter`                                             | `/v1/templates`        |
+| `lero.conversas` | `janela`                                                               | `/v1/conversas/janela` |
+| `lero.optOuts`   | `adicionar`, `remover`                                                 | `/v1/opt-outs`         |
+| `lero.clientes`  | `criar`, `listar`, `obter`, `editar`, `compliance`, `salvarCompliance` | `/v1/clientes`         |
+| `lero.webhooks`  | `criar`, `listar`, `remover`, `verificar`                              | `/v1/webhooks`         |
 
 Qualquer outra rota da API, com a mesma chave, retentativa e resultado sem exceção, pelo `lero.rest`:
 

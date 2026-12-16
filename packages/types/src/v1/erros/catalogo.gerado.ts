@@ -65,6 +65,8 @@ export type CodigoConhecido =
   | 'EXM-0010'
   | 'EXM-0011'
   | 'EXM-0012'
+  | 'EXM-0013'
+  | 'EXM-0014'
   | 'EXTP-0001'
   | 'EXTP-0002'
   | 'EXTP-0003'
@@ -149,6 +151,8 @@ export const CATALOGO_DE_ERROS: Readonly<Record<CodigoConhecido, EntradaDoCatalo
   'EXM-0010': { familia: 'EXM', status: 422, type: 2, significado: "Data de agendamento no passado ou além do limite", comoResolver: "Mandar `agendarPara` no futuro, com fuso (`-03:00`)", repetivel: false },
   'EXM-0011': { familia: 'EXM', status: 409, type: 3, significado: "A mensagem já saiu da fila e não pode mais ser cancelada", comoResolver: "Acompanhe o status dela pelo GET ou pelo webhook", repetivel: false },
   'EXM-0012': { familia: 'EXM', status: 404, type: 4, significado: "Contato não encontrado neste cliente", comoResolver: "Confira o telefone em E.164 e o cliente, ou registre o aceite para criar o contato", repetivel: false },
+  'EXM-0013': { familia: 'EXM', status: 422, type: 2, significado: "Marcar como lida uma mensagem que não foi recebida", comoResolver: "Usar o id de uma mensagem que o contato mandou (`message.received`)", repetivel: false },
+  'EXM-0014': { familia: 'EXM', status: 422, type: 2, significado: "Mensagem antiga demais para marcar como lida", comoResolver: "Marcar a última mensagem do contato; a Meta aceita as dos últimos 30 dias", repetivel: false },
   'EXTP-0001': { familia: 'EXTP', status: 404, type: 4, significado: "Template não encontrado", comoResolver: "Conferir o nome (minúsculo, com `_`) ou criar em Templates", repetivel: false },
   'EXTP-0002': { familia: 'EXTP', status: 422, type: 2, significado: "Template existe, mas ainda não foi aprovado para esse cliente", comoResolver: "Esperar a aprovação; o status por cliente está em Templates", repetivel: false },
   'EXTP-0003': { familia: 'EXTP', status: 409, type: 3, significado: "Template pausado ou desativado pela Meta por qualidade", comoResolver: "Usar outro template; pausado volta em algumas horas, desativado precisa de um novo", repetivel: false },
@@ -291,6 +295,10 @@ export const Erros = {
     NaoCancelavel: 'EXM-0011',
     /** EXM-0012 · Contato não encontrado neste cliente. Como resolver: Confira o telefone em E.164 e o cliente, ou registre o aceite para criar o contato. */
     ContatoNaoEncontrado: 'EXM-0012',
+    /** EXM-0013 · Marcar como lida uma mensagem que não foi recebida. Como resolver: Usar o id de uma mensagem que o contato mandou (`message.received`). */
+    NaoRecebida: 'EXM-0013',
+    /** EXM-0014 · Mensagem antiga demais para marcar como lida. Como resolver: Marcar a última mensagem do contato; a Meta aceita as dos últimos 30 dias. */
+    LeituraAntiga: 'EXM-0014',
   },
   Templates: {
     /** EXTP-0001 · Template não encontrado. Como resolver: Conferir o nome (minúsculo, com `_`) ou criar em Templates. */

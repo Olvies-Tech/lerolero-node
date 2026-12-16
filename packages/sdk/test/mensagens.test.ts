@@ -105,6 +105,48 @@ describe('mensagens.enviar', () => {
   })
 })
 
+describe('mensagens.marcarComoLida', () => {
+  it('faz POST em /v1/messages/{id}/lida com digitando e devolve a leitura', async () => {
+    const api = apiSimulada({ status: 200, corpo: sucesso({ id: 'msg_1', lida: true, digitando: true }) })
+
+    const resultado = await lero(api).mensagens.marcarComoLida('msg_1', { digitando: true })
+
+    expect(resultado.dados).toEqual({ id: 'msg_1', lida: true, digitando: true })
+    expect(`${api.chamadas[0]?.metodo} ${api.chamadas[0]?.url.pathname}`).toBe('POST /v1/messages/msg_1/lida')
+    expect(JSON.parse(String(api.chamadas[0]?.corpo))).toEqual({ digitando: true })
+  })
+
+  it('sem pedido manda o corpo vazio, e a mensagem enviada volta EXM-0013', async () => {
+    const api = apiSimulada({
+      status: 422,
+      corpo: erro('EXM-0013', 'Só mensagem recebida do contato pode ser marcada como lida.', 2, 'id'),
+    })
+
+    const resultado = await lero(api).mensagens.marcarComoLida('msg_2')
+
+    expect(JSON.parse(String(api.chamadas[0]?.corpo))).toEqual({})
+    if (!ehErro(resultado, 'EXM-0013')) throw new Error('o erro deveria ser EXM-0013')
+    expect(resultado.erro.field).toBe('id')
+  })
+})
+
+describe('mensagens.enviar com contato', () => {
+  it('manda o cartão de contato no campo contato', async () => {
+    const api = apiSimulada({ status: 202, corpo: ENFILEIRADA })
+    const contato = {
+      nome: 'Atendimento Loja Bella Moda',
+      telefones: [{ numero: '+5511984213307', tipo: 'trabalho' as const }],
+      emails: ['atendimento@lojabellamoda.com.br'],
+      empresa: 'Loja Bella Moda',
+      site: 'https://lojabellamoda.com.br',
+    }
+
+    await lero(api).mensagens.enviar({ to: '+5511993185520', contato })
+
+    expect(JSON.parse(String(api.chamadas[0]?.corpo))).toEqual({ to: '+5511993185520', contato })
+  })
+})
+
 describe('mensagens.obter e cancelar', () => {
   it('obter faz GET na mensagem e cancelar faz DELETE, com o id escapado', async () => {
     const api = apiSimulada({ status: 200, corpo: sucesso({ id: 'msg_1', status: 'canceled' }) })

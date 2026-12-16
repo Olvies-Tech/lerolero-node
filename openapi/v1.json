@@ -1142,127 +1142,6 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ClienteResponseResponseApi"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ClienteResponseResponseApi"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ClienteResponseResponseApi"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "required": [
-                      "code",
-                      "description",
-                      "type"
-                    ],
-                    "type": "object",
-                    "properties": {
-                      "code": {
-                        "type": "string",
-                        "example": "EXM-0002"
-                      },
-                      "description": {
-                        "type": "string"
-                      },
-                      "type": {
-                        "type": "integer",
-                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
-                        "format": "int32"
-                      },
-                      "field": {
-                        "type": "string",
-                        "description": "Campo que causou o erro, quando o erro é de um campo",
-                        "nullable": true
-                      }
-                    }
-                  }
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "required": [
-                      "code",
-                      "description",
-                      "type"
-                    ],
-                    "type": "object",
-                    "properties": {
-                      "code": {
-                        "type": "string",
-                        "example": "EXM-0002"
-                      },
-                      "description": {
-                        "type": "string"
-                      },
-                      "type": {
-                        "type": "integer",
-                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
-                        "format": "int32"
-                      },
-                      "field": {
-                        "type": "string",
-                        "description": "Campo que causou o erro, quando o erro é de um campo",
-                        "nullable": true
-                      }
-                    }
-                  }
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "required": [
-                      "code",
-                      "description",
-                      "type"
-                    ],
-                    "type": "object",
-                    "properties": {
-                      "code": {
-                        "type": "string",
-                        "example": "EXM-0002"
-                      },
-                      "description": {
-                        "type": "string"
-                      },
-                      "type": {
-                        "type": "integer",
-                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
-                        "format": "int32"
-                      },
-                      "field": {
-                        "type": "string",
-                        "description": "Campo que causou o erro, quando o erro é de um campo",
-                        "nullable": true
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
           "401": {
             "description": "Unauthorized",
             "content": {
@@ -1384,26 +1263,6 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
-                }
-              }
-            }
-          },
           "409": {
             "description": "Conflict",
             "content": {
@@ -1446,6 +1305,147 @@
           },
           "429": {
             "description": "Too Many Requests",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "text/plain": {
                 "schema": {
@@ -1565,22 +1565,22 @@
               }
             }
           },
-          "502": {
-            "description": "Bad Gateway",
+          "200": {
+            "description": "OK",
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
+                  "$ref": "#/components/schemas/ClienteResponseResponseApi"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
+                  "$ref": "#/components/schemas/ClienteResponseResponseApi"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
+                  "$ref": "#/components/schemas/ClienteResponseResponseApi"
                 }
               }
             }
@@ -1624,127 +1624,6 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ClienteResponseResponseApi"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ClienteResponseResponseApi"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ClienteResponseResponseApi"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "required": [
-                      "code",
-                      "description",
-                      "type"
-                    ],
-                    "type": "object",
-                    "properties": {
-                      "code": {
-                        "type": "string",
-                        "example": "EXM-0002"
-                      },
-                      "description": {
-                        "type": "string"
-                      },
-                      "type": {
-                        "type": "integer",
-                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
-                        "format": "int32"
-                      },
-                      "field": {
-                        "type": "string",
-                        "description": "Campo que causou o erro, quando o erro é de um campo",
-                        "nullable": true
-                      }
-                    }
-                  }
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "required": [
-                      "code",
-                      "description",
-                      "type"
-                    ],
-                    "type": "object",
-                    "properties": {
-                      "code": {
-                        "type": "string",
-                        "example": "EXM-0002"
-                      },
-                      "description": {
-                        "type": "string"
-                      },
-                      "type": {
-                        "type": "integer",
-                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
-                        "format": "int32"
-                      },
-                      "field": {
-                        "type": "string",
-                        "description": "Campo que causou o erro, quando o erro é de um campo",
-                        "nullable": true
-                      }
-                    }
-                  }
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "required": [
-                      "code",
-                      "description",
-                      "type"
-                    ],
-                    "type": "object",
-                    "properties": {
-                      "code": {
-                        "type": "string",
-                        "example": "EXM-0002"
-                      },
-                      "description": {
-                        "type": "string"
-                      },
-                      "type": {
-                        "type": "integer",
-                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
-                        "format": "int32"
-                      },
-                      "field": {
-                        "type": "string",
-                        "description": "Campo que causou o erro, quando o erro é de um campo",
-                        "nullable": true
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
           "401": {
             "description": "Unauthorized",
             "content": {
@@ -1866,6 +1745,187 @@
               }
             }
           },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -1963,66 +2023,6 @@
                       }
                     }
                   }
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Content",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
                 }
               }
             }
@@ -2128,22 +2128,22 @@
               }
             }
           },
-          "502": {
-            "description": "Bad Gateway",
+          "200": {
+            "description": "OK",
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
+                  "$ref": "#/components/schemas/ClienteResponseResponseApi"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
+                  "$ref": "#/components/schemas/ClienteResponseResponseApi"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
+                  "$ref": "#/components/schemas/ClienteResponseResponseApi"
                 }
               }
             }
@@ -9015,7 +9015,7 @@
           "Mensagens"
         ],
         "summary": "Envia um template aprovado ou uma mensagem livre e responde 202 com o id da mensagem (msg_...).",
-        "description": "Na revenda com mais de um cliente informe o cliente (id cli_... ou o id externo do\r\ncadastro); com chave de um cliente só, ou na conta direta, não precisa. numero é opcional (usa o padrão do\r\ncliente). variaveis vão pelo nome ({{nome}} vira \"nome\"), todas as do template, sem sobra e sem valor vazia\r\n(EXM-0006 com o campo, ex.: variaveis.hora). botoes leva um item por botão que recebe valor, na ordem do\r\ntemplate: payload na resposta rápida (volta no evento quando o contato toca), url com o final do link dinâmico\r\ne codigo no botão de copiar (até 15 caracteres); fora disso, EXTP-0006 com o campo. Template com cabeçalho de\r\nimagem, vídeo ou documento pede cabecalho.mediaId (ou documento com mediaId e nome), com o id de POST /v1/media;\r\nmídia que falta, de outro tipo ou apagada dá EXM-0007. Template com cabeçalho de localização pede\r\ncabecalho.localizacao { latitude, longitude, nome, endereco } (EXM-0007 quando falta ou sobra). metadata é\r\nguardado e volta em todo evento da mensagem.\r\nO telefone vai em E.164 (+5511984213307); fora disso, EXM-0001 com a sugestão. Template que não existe dá\r\nEXTP-0001 e que não está aprovado para o cliente, EXTP-0002. Responde 202 com o id (msg_...) e o status queued:\r\no envio segue pela fila e o status muda para sent, delivered e read (ou failed com o código).\r\n            \r\nIdempotency-Key (recomendado): por 24 horas, a mesma chave com o mesmo corpo devolve a mesma mensagem (mesmo\r\n202 e id, com o cabeçalho Idempotent-Replayed: true) e com outro corpo dá EXM-0008. agendarPara é gravado e o\r\nenvio só sai a partir dessa data.\r\n            \r\nMensagem livre (sem template), só com a janela de 24h aberta (o contato escreveu nas últimas 24h para esse\r\nnúmero; consulte em POST /v1/conversas/janela): mande um só destes no lugar de template: texto (até 4096\r\ncaracteres), midia { mediaId, legenda, nome }, interativo { texto, botoes [{ id, titulo }] } (1 a 3 botões),\r\nlocalizacao { latitude, longitude, nome, endereco } ou reacao { mensagemId, emoji }. Com a janela fechada, EXM-0002\r\ncom a data da última mensagem do contato. Sai como service.\r\n            \r\nExemplo:\r\n            \r\n    curl https://api.lerolero.tech/v1/messages \\\r\n      -H \"Authorization: Bearer lero_test_...\" \\\r\n      -H \"Idempotency-Key: agendamento-123-lembrete\" \\\r\n      -H \"Content-Type: application/json\" \\\r\n      -d '{ \"cliente\": \"clinica-sorriso\", \"to\": \"+5511993185520\", \"template\": \"confirmacao_agendamento\",\r\n            \"variaveis\": { \"nome\": \"Ana\", \"servico\": \"Limpeza\", \"profissional\": \"Dra. Paula\", \"data\": \"24/10\", \"hora\": \"14h\" },\r\n            \"botoes\": [ { \"payload\": \"CONFIRMAR:123\" }, { \"payload\": \"CANCELAR:123\" } ],\r\n            \"metadata\": { \"agendamentoId\": \"123\" } }'",
+        "description": "Na revenda com mais de um cliente informe o cliente (id cli_... ou o id externo do\ncadastro); com chave de um cliente só, ou na conta direta, não precisa. numero é opcional (usa o padrão do\ncliente). variaveis vão pelo nome ({{nome}} vira \"nome\"), todas as do template, sem sobra e sem valor vazia\n(EXM-0006 com o campo, ex.: variaveis.hora). botoes leva um item por botão que recebe valor, na ordem do\ntemplate: payload na resposta rápida (volta no evento quando o contato toca), url com o final do link dinâmico\ne codigo no botão de copiar (até 15 caracteres); fora disso, EXTP-0006 com o campo. Template com cabeçalho de\nimagem, vídeo ou documento pede cabecalho.mediaId (ou documento com mediaId e nome), com o id de POST /v1/media;\nmídia que falta, de outro tipo ou apagada dá EXM-0007. Template com cabeçalho de localização pede\ncabecalho.localizacao { latitude, longitude, nome, endereco } (EXM-0007 quando falta ou sobra). metadata é\nguardado e volta em todo evento da mensagem.\nO telefone vai em E.164 (+5511984213307); fora disso, EXM-0001 com a sugestão. Template que não existe dá\nEXTP-0001 e que não está aprovado para o cliente, EXTP-0002. Responde 202 com o id (msg_...) e o status queued:\no envio segue pela fila e o status muda para sent, delivered e read (ou failed com o código).\n            \nIdempotency-Key (recomendado): por 24 horas, a mesma chave com o mesmo corpo devolve a mesma mensagem (mesmo\n202 e id, com o cabeçalho Idempotent-Replayed: true) e com outro corpo dá EXM-0008. agendarPara é gravado e o\nenvio só sai a partir dessa data.\n            \nMensagem livre (sem template), só com a janela de 24h aberta (o contato escreveu nas últimas 24h para esse\nnúmero; consulte em POST /v1/conversas/janela): mande um só destes no lugar de template: texto (até 4096\ncaracteres), midia { mediaId, legenda, nome }, interativo { texto, botoes [{ id, titulo }] } (1 a 3 botões),\nlocalizacao { latitude, longitude, nome, endereco }, reacao { mensagemId, emoji } ou contato { nome, telefones\n[{ numero, tipo }], emails, empresa, site } (o cartão que o contato salva na agenda; tipo do telefone: celular,\nprincipal, casa, trabalho ou iphone). Com a janela fechada, EXM-0002 com a data da última mensagem do contato. Sai\ncomo service.\n            \nExemplo:\n            \n    curl https://api.lerolero.tech/v1/messages \\\n      -H \"Authorization: Bearer lero_test_...\" \\\n      -H \"Idempotency-Key: agendamento-123-lembrete\" \\\n      -H \"Content-Type: application/json\" \\\n      -d '{ \"cliente\": \"clinica-sorriso\", \"to\": \"+5511993185520\", \"template\": \"confirmacao_agendamento\",\n            \"variaveis\": { \"nome\": \"Ana\", \"servico\": \"Limpeza\", \"profissional\": \"Dra. Paula\", \"data\": \"24/10\", \"hora\": \"14h\" },\n            \"botoes\": [ { \"payload\": \"CONFIRMAR:123\" }, { \"payload\": \"CANCELAR:123\" } ],\n            \"metadata\": { \"agendamentoId\": \"123\" } }'",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -9071,134 +9071,6 @@
           }
         },
         "responses": {
-          "202": {
-            "description": "Accepted",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/MensagemEnfileiradaResponseResponseApi"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MensagemEnfileiradaResponseResponseApi"
-                },
-                "example": {
-                  "data": {
-                    "id": "msg_7kf2qx9aaaaaaaaaaaaaaaaa",
-                    "status": "queued"
-                  },
-                  "errors": []
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MensagemEnfileiradaResponseResponseApi"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "required": [
-                      "code",
-                      "description",
-                      "type"
-                    ],
-                    "type": "object",
-                    "properties": {
-                      "code": {
-                        "type": "string",
-                        "example": "EXM-0002"
-                      },
-                      "description": {
-                        "type": "string"
-                      },
-                      "type": {
-                        "type": "integer",
-                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
-                        "format": "int32"
-                      },
-                      "field": {
-                        "type": "string",
-                        "description": "Campo que causou o erro, quando o erro é de um campo",
-                        "nullable": true
-                      }
-                    }
-                  }
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "required": [
-                      "code",
-                      "description",
-                      "type"
-                    ],
-                    "type": "object",
-                    "properties": {
-                      "code": {
-                        "type": "string",
-                        "example": "EXM-0002"
-                      },
-                      "description": {
-                        "type": "string"
-                      },
-                      "type": {
-                        "type": "integer",
-                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
-                        "format": "int32"
-                      },
-                      "field": {
-                        "type": "string",
-                        "description": "Campo que causou o erro, quando o erro é de um campo",
-                        "nullable": true
-                      }
-                    }
-                  }
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "required": [
-                      "code",
-                      "description",
-                      "type"
-                    ],
-                    "type": "object",
-                    "properties": {
-                      "code": {
-                        "type": "string",
-                        "example": "EXM-0002"
-                      },
-                      "description": {
-                        "type": "string"
-                      },
-                      "type": {
-                        "type": "integer",
-                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
-                        "format": "int32"
-                      },
-                      "field": {
-                        "type": "string",
-                        "description": "Campo que causou o erro, quando o erro é de um campo",
-                        "nullable": true
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
           "401": {
             "description": "Unauthorized",
             "content": {
@@ -9320,37 +9192,6 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
-                },
-                "example": {
-                  "data": null,
-                  "errors": [
-                    {
-                      "code": "EXTP-0001",
-                      "description": "Template confirmacao_agendamentoo não encontrado. Confira o nome (minúsculas e _) ou crie em Templates.",
-                      "type": 4,
-                      "field": "template"
-                    }
-                  ]
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
-                }
-              }
-            }
-          },
           "409": {
             "description": "Conflict",
             "content": {
@@ -9424,6 +9265,158 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                },
+                "example": {
+                  "data": null,
+                  "errors": [
+                    {
+                      "code": "EXTP-0001",
+                      "description": "Template confirmacao_agendamentoo não encontrado. Confira o nome (minúsculas e _) ou crie em Templates.",
+                      "type": 4,
+                      "field": "template"
+                    }
+                  ]
                 }
               },
               "text/json": {
@@ -9534,6 +9527,236 @@
               }
             }
           },
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/MensagemEnfileiradaResponseResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MensagemEnfileiradaResponseResponseApi"
+                },
+                "example": {
+                  "data": {
+                    "id": "msg_7kf2qx9aaaaaaaaaaaaaaaaa",
+                    "status": "queued"
+                  },
+                  "errors": []
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MensagemEnfileiradaResponseResponseApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/messages/{id}": {
+      "get": {
+        "tags": [
+          "Mensagens"
+        ],
+        "summary": "Consulta a mensagem pelo id (msg_...), com a linha do tempo.",
+        "description": "Traz o status atual (queued, sending, sent, delivered, read ou failed), a linha\ndo tempo com o horário de cada evento (eventos atrasados aparecem sem mudar o status), o erro com código e\ndescrição, a resposta de botão do contato, o custo e a metadata do envio. O bloco numero traz o id (num_...) e o\ntelefone do número em que a mensagem saiu ou chegou: mande o id no campo numero do envio para responder pela\nmesma linha. Mensagem de outra conta, ou de um cliente fora do escopo da chave, dá EXM-0009 como a que não existe.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id da mensagem (msg_...).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
           "502": {
             "description": "Bad Gateway",
             "content": {
@@ -9553,29 +9776,240 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "/v1/messages/{id}": {
-      "get": {
-        "tags": [
-          "Mensagens"
-        ],
-        "summary": "Consulta a mensagem pelo id (msg_...), com a linha do tempo.",
-        "description": "Traz o status atual (queued, sending, sent, delivered, read ou failed), a linha\r\ndo tempo com o horário de cada evento (eventos atrasados aparecem sem mudar o status), o erro com código e\r\ndescrição, a resposta de botão do contato, o custo e a metadata do envio. Mensagem de outra conta, ou de um\r\ncliente fora do escopo da chave, dá EXM-0009 como a que não existe.",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "Id da mensagem (msg_...).",
-            "required": true,
-            "schema": {
-              "type": "string"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
             }
-          }
-        ],
-        "responses": {
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                },
+                "example": {
+                  "data": null,
+                  "errors": [
+                    {
+                      "code": "EXM-0009",
+                      "description": "Mensagem não encontrada. Confira o id (msg_...).",
+                      "type": 4,
+                      "field": null
+                    }
+                  ]
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "200": {
             "description": "OK",
             "content": {
@@ -9688,108 +10122,27 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "required": [
-                      "code",
-                      "description",
-                      "type"
-                    ],
-                    "type": "object",
-                    "properties": {
-                      "code": {
-                        "type": "string",
-                        "example": "EXM-0002"
-                      },
-                      "description": {
-                        "type": "string"
-                      },
-                      "type": {
-                        "type": "integer",
-                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
-                        "format": "int32"
-                      },
-                      "field": {
-                        "type": "string",
-                        "description": "Campo que causou o erro, quando o erro é de um campo",
-                        "nullable": true
-                      }
-                    }
-                  }
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "required": [
-                      "code",
-                      "description",
-                      "type"
-                    ],
-                    "type": "object",
-                    "properties": {
-                      "code": {
-                        "type": "string",
-                        "example": "EXM-0002"
-                      },
-                      "description": {
-                        "type": "string"
-                      },
-                      "type": {
-                        "type": "integer",
-                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
-                        "format": "int32"
-                      },
-                      "field": {
-                        "type": "string",
-                        "description": "Campo que causou o erro, quando o erro é de um campo",
-                        "nullable": true
-                      }
-                    }
-                  }
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "required": [
-                      "code",
-                      "description",
-                      "type"
-                    ],
-                    "type": "object",
-                    "properties": {
-                      "code": {
-                        "type": "string",
-                        "example": "EXM-0002"
-                      },
-                      "description": {
-                        "type": "string"
-                      },
-                      "type": {
-                        "type": "integer",
-                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
-                        "format": "int32"
-                      },
-                      "field": {
-                        "type": "string",
-                        "description": "Campo que causou o erro, quando o erro é de um campo",
-                        "nullable": true
-                      }
-                    }
-                  }
-                }
-              }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Mensagens"
+        ],
+        "summary": "Cancela a mensagem que ainda está na fila (queued), inclusive a agendada.",
+        "description": "A mensagem vai para canceled e não sai, não gera uso nem custo. Se ela já saiu da fila (sending ou depois), dá\n409 com EXM-0011. Cancelar de novo uma mensagem cancelada devolve 200 com ela, então repetir o DELETE é seguro.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id da mensagem (msg_...).",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
-          },
+          }
+        ],
+        "responses": {
           "401": {
             "description": "Unauthorized",
             "content": {
@@ -9911,37 +10264,6 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
-                },
-                "example": {
-                  "data": null,
-                  "errors": [
-                    {
-                      "code": "EXM-0009",
-                      "description": "Mensagem não encontrada. Confira o id (msg_...).",
-                      "type": 4,
-                      "field": null
-                    }
-                  ]
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
-                }
-              }
-            }
-          },
           "409": {
             "description": "Conflict",
             "content": {
@@ -9984,6 +10306,147 @@
           },
           "429": {
             "description": "Too Many Requests",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "text/plain": {
                 "schema": {
@@ -10103,46 +10566,6 @@
               }
             }
           },
-          "502": {
-            "description": "Bad Gateway",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "Mensagens"
-        ],
-        "summary": "Cancela a mensagem que ainda está na fila (queued), inclusive a agendada.",
-        "description": "A mensagem vai para canceled e não sai, não gera uso nem custo. Se ela já saiu da fila (sending ou depois), dá\r\n409 com EXM-0011. Cancelar de novo uma mensagem cancelada devolve 200 com ela, então repetir o DELETE é seguro.",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "Id da mensagem (msg_...).",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
           "200": {
             "description": "OK",
             "content": {
@@ -10162,108 +10585,49 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "required": [
-                      "code",
-                      "description",
-                      "type"
-                    ],
-                    "type": "object",
-                    "properties": {
-                      "code": {
-                        "type": "string",
-                        "example": "EXM-0002"
-                      },
-                      "description": {
-                        "type": "string"
-                      },
-                      "type": {
-                        "type": "integer",
-                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
-                        "format": "int32"
-                      },
-                      "field": {
-                        "type": "string",
-                        "description": "Campo que causou o erro, quando o erro é de um campo",
-                        "nullable": true
-                      }
-                    }
-                  }
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "required": [
-                      "code",
-                      "description",
-                      "type"
-                    ],
-                    "type": "object",
-                    "properties": {
-                      "code": {
-                        "type": "string",
-                        "example": "EXM-0002"
-                      },
-                      "description": {
-                        "type": "string"
-                      },
-                      "type": {
-                        "type": "integer",
-                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
-                        "format": "int32"
-                      },
-                      "field": {
-                        "type": "string",
-                        "description": "Campo que causou o erro, quando o erro é de um campo",
-                        "nullable": true
-                      }
-                    }
-                  }
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "required": [
-                      "code",
-                      "description",
-                      "type"
-                    ],
-                    "type": "object",
-                    "properties": {
-                      "code": {
-                        "type": "string",
-                        "example": "EXM-0002"
-                      },
-                      "description": {
-                        "type": "string"
-                      },
-                      "type": {
-                        "type": "integer",
-                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
-                        "format": "int32"
-                      },
-                      "field": {
-                        "type": "string",
-                        "description": "Campo que causou o erro, quando o erro é de um campo",
-                        "nullable": true
-                      }
-                    }
-                  }
-                }
+          }
+        }
+      }
+    },
+    "/v1/messages/{id}/lida": {
+      "post": {
+        "tags": [
+          "Mensagens"
+        ],
+        "summary": "Marca como lida uma mensagem que o contato mandou: ele vê os tiques azuis. Com digitando, vê também \"digitando...\".",
+        "description": "Use no robô que responde pela API: recebeu (message.received), marca como lida com { \"digitando\": true } e\nresponde. O \"digitando...\" some quando a resposta chega ou depois de 25 segundos. Também zera as não lidas da\nconversa no painel. O corpo é opcional.\n            \nSó mensagem recebida: a enviada dá 422 com EXM-0013. Mensagem de outra conta, de cliente fora do escopo da chave\nou do outro ambiente dá 404 com EXM-0009. A Meta só aceita mensagem dos últimos 30 dias (EXM-0014). Número\ndesconectado dá EXN-0001. Repetir a chamada é seguro: responde 200 de novo. Com lero_test_ quem responde é o\nSimulador e nada vai para a Meta.\n            \nExemplo:\n            \n    curl https://api.lerolero.tech/v1/messages/msg_4kd8s2m9x7q3w5e1r6t2y8u4/lida \\\n      -H \"Authorization: Bearer lero_test_...\" \\\n      -H \"Content-Type: application/json\" \\\n      -d '{ \"digitando\": true }'",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id da mensagem recebida (msg_...).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "digitando: true para mostrar também \"digitando...\" ao contato.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarcarMensagemComoLidaRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarcarMensagemComoLidaRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarcarMensagemComoLidaRequest"
               }
             }
-          },
+          }
+        },
+        "responses": {
           "401": {
             "description": "Unauthorized",
             "content": {
@@ -10385,26 +10749,6 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
-                }
-              }
-            }
-          },
           "409": {
             "description": "Conflict",
             "content": {
@@ -10447,6 +10791,147 @@
           },
           "429": {
             "description": "Too Many Requests",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseApi"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "required": [
+                      "code",
+                      "description",
+                      "type"
+                    ],
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "example": "EXM-0002"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                        "format": "int32"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Campo que causou o erro, quando o erro é de um campo",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "text/plain": {
                 "schema": {
@@ -10566,22 +11051,22 @@
               }
             }
           },
-          "502": {
-            "description": "Bad Gateway",
+          "200": {
+            "description": "OK",
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
+                  "$ref": "#/components/schemas/MensagemLidaResponseResponseApi"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
+                  "$ref": "#/components/schemas/MensagemLidaResponseResponseApi"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ObjectResponseApi"
+                  "$ref": "#/components/schemas/MensagemLidaResponseResponseApi"
                 }
               }
             }
@@ -29970,6 +30455,9 @@
               "$ref": "#/components/schemas/AtividadeDoClienteResponse"
             },
             "nullable": true
+          },
+          "mostrarLeituraAoContato": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -30612,6 +31100,10 @@
             "type": "string",
             "nullable": true
           },
+          "mostrarLeituraAoContato": {
+            "type": "boolean",
+            "nullable": true
+          },
           "cliente": {
             "type": "string",
             "nullable": true
@@ -30882,6 +31374,9 @@
           },
           "reacao": {
             "$ref": "#/components/schemas/ReacaoRequest"
+          },
+          "contato": {
+            "$ref": "#/components/schemas/ContatoRequest"
           }
         },
         "additionalProperties": false
@@ -33826,6 +34321,118 @@
             "nullable": true
           },
           "cliente": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ContatoRequest": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "nullable": true
+          },
+          "telefones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TelefoneDoContatoRequest"
+            },
+            "nullable": true
+          },
+          "emails": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "empresa": {
+            "type": "string",
+            "nullable": true
+          },
+          "site": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "MarcarMensagemComoLidaRequest": {
+        "type": "object",
+        "properties": {
+          "digitando": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "MensagemLidaResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "lida": {
+            "type": "boolean"
+          },
+          "digitando": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "MensagemLidaResponseResponseApi": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MensagemLidaResponse"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "required": [
+                "code",
+                "description",
+                "type"
+              ],
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "example": "EXM-0002"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "integer",
+                  "description": "0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido",
+                  "format": "int32"
+                },
+                "field": {
+                  "type": "string",
+                  "description": "Campo que causou o erro, quando o erro é de um campo",
+                  "nullable": true
+                }
+              }
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TelefoneDoContatoRequest": {
+        "type": "object",
+        "properties": {
+          "numero": {
+            "type": "string",
+            "nullable": true
+          },
+          "tipo": {
             "type": "string",
             "nullable": true
           }

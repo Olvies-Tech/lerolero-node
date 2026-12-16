@@ -12,8 +12,8 @@ import {
 const entradas = Object.entries(CATALOGO_DE_ERROS)
 
 describe('catálogo de erros', () => {
-  it('tem os 81 códigos do backend', () => {
-    expect(entradas).toHaveLength(81)
+  it('tem os 83 códigos do backend', () => {
+    expect(entradas).toHaveLength(83)
   })
 
   it.each(entradas)('%s tem significado e como resolver', (_codigo, entrada) => {

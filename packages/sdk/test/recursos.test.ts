@@ -123,6 +123,11 @@ const CASOS: Caso[] = [
     },
   },
   {
+    nome: 'clientes.editar',
+    chamar: (lero) => lero.clientes.editar('clinica-sorriso', { mostrarLeituraAoContato: true }),
+    esperado: { metodo: 'PATCH', caminho: '/v1/clientes/clinica-sorriso', corpo: { mostrarLeituraAoContato: true } },
+  },
+  {
     nome: 'webhooks.criar',
     chamar: (lero) => lero.webhooks.criar({ url: 'https://exemplo.com.br/lero', eventos: ['message.status_updated'] }),
     esperado: {

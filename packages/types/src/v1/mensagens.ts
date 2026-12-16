@@ -41,6 +41,7 @@ export type TipoDaMensagem =
   | 'respostabotao'
   | 'interativa'
   | 'reacao'
+  | 'contato'
   | 'figurinha'
   | 'ecodoapp'
 
@@ -81,7 +82,7 @@ export type BotaoDoEnvio =
   | { url: string; payload?: never; codigo?: never }
   | { codigo: string; payload?: never; url?: never }
 
-type Conteudo = 'template' | 'texto' | 'midia' | 'interativo' | 'localizacao' | 'reacao'
+type Conteudo = 'template' | 'texto' | 'midia' | 'interativo' | 'localizacao' | 'reacao' | 'contato'
 type Sem<Exceto extends Conteudo> = { [Campo in Exclude<Conteudo, Exceto>]?: never }
 
 /** Envio de um template aprovado: funciona com a janela de 24 horas fechada. */
@@ -121,8 +122,49 @@ export type EnvioDeReacao = EnvioBase &
     reacao: { mensagemId: IdDaMensagem; emoji: string }
   }
 
+/** O tipo de um telefone do cartão de contato. */
+export type TipoDoTelefoneDoCartao = 'celular' | 'principal' | 'casa' | 'trabalho' | 'iphone'
+
+/** Um telefone do cartão de contato, como deve aparecer (até 30 caracteres). */
+export interface TelefoneDoCartao {
+  numero: string
+  tipo?: TipoDoTelefoneDoCartao
+}
+
+/** O cartão que o contato salva na agenda: o nome é obrigatório; até 10 telefones e 10 e-mails. */
+export interface CartaoDeContato {
+  nome: string
+  telefones?: readonly TelefoneDoCartao[]
+  emails?: readonly string[]
+  empresa?: string
+  /** Com `http://` ou `https://`. */
+  site?: string
+}
+
+/** Mensagem livre com um cartão de contato, só com a janela aberta. */
+export type EnvioDeContato = EnvioBase & Sem<'contato'> & { contato: CartaoDeContato }
+
 /** Um envio: um template ou exatamente um tipo de mensagem livre. */
-export type Envio = EnvioDeTemplate | EnvioDeTexto | EnvioDeMidia | EnvioInterativo | EnvioDeLocalizacao | EnvioDeReacao
+export type Envio =
+  | EnvioDeTemplate
+  | EnvioDeTexto
+  | EnvioDeMidia
+  | EnvioInterativo
+  | EnvioDeLocalizacao
+  | EnvioDeReacao
+  | EnvioDeContato
+
+/** O pedido de leitura: com `digitando`, o contato vê também "digitando..." até a resposta ou por até 25 segundos. */
+export interface PedidoDeLeitura {
+  digitando?: boolean
+}
+
+/** A mensagem recebida marcada como lida: o contato vê os tiques azuis. */
+export interface MensagemLida {
+  id: IdDaMensagem
+  lida: boolean
+  digitando: boolean
+}
 
 /** A resposta do envio: a mensagem entrou na fila. */
 export interface MensagemEnfileirada {
