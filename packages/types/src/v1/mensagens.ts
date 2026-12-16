@@ -1,4 +1,12 @@
-import type { ClienteResumido, DataHora, ErroDoItem, Metadata, ReferenciaDoCliente, Telefone } from './comum.js'
+import type {
+  ClienteResumido,
+  DataHora,
+  ErroDoItem,
+  Metadata,
+  NumeroResumido,
+  ReferenciaDoCliente,
+  Telefone,
+} from './comum.js'
 import type { IdDaMidia } from './midias.js'
 import type { IdDoTemplate } from './templates.js'
 
@@ -156,6 +164,8 @@ export interface Mensagem {
   status: StatusDaMensagem
   tipo: TipoDaMensagem
   cliente: ClienteResumido | null
+  /** O número em que a mensagem saiu ou chegou; nulo quando o número não existe mais. */
+  numero: NumeroResumido | null
   to: Telefone | null
   template: TemplateDaMensagem | null
   variaveis: Readonly<Record<string, string>> | null

@@ -14865,6 +14865,7 @@ export interface components {
             status?: string | null;
             tipo?: string | null;
             cliente?: components["schemas"]["ClienteDaMensagemResponse"];
+            numero?: components["schemas"]["NumeroDaConversaResponse"];
             to?: string | null;
             template?: components["schemas"]["TemplateDaMensagemResponse"];
             variaveis?: {
@@ -15021,6 +15022,10 @@ export interface components {
                 /** @description Campo que causou o erro, quando o erro é de um campo */
                 field?: string | null;
             }[] | null;
+        };
+        NumeroDaConversaResponse: {
+            id?: string | null;
+            telefone?: string | null;
         };
         ObjectResponseApi: {
             data?: unknown;

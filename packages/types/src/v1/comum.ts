@@ -43,6 +43,15 @@ export interface ClienteResumido {
   nome: string
 }
 
+/** Id público de um número de WhatsApp (`num_...`): vai no campo `numero` do envio. */
+export type IdDoNumero = `num_${string}`
+
+/** O número em que a mensagem chegou ou saiu. */
+export interface NumeroResumido {
+  id: IdDoNumero
+  telefone: Telefone
+}
+
 /** Erro de um item (mensagem, telefone da janela, evento da linha do tempo), com o código `EX` da API. */
 export interface ErroDoItem {
   code: string

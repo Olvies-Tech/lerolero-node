@@ -30646,6 +30646,9 @@
           "cliente": {
             "$ref": "#/components/schemas/ClienteDaMensagemResponse"
           },
+          "numero": {
+            "$ref": "#/components/schemas/NumeroDaConversaResponse"
+          },
           "to": {
             "type": "string",
             "nullable": true
@@ -31093,6 +31096,20 @@
                 }
               }
             },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "NumeroDaConversaResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "telefone": {
+            "type": "string",
             "nullable": true
           }
         },

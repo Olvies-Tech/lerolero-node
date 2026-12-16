@@ -1,4 +1,4 @@
-import type { DataHora, ErroDoItem, Metadata, Telefone } from './comum.js'
+import type { DataHora, ErroDoItem, Metadata, NumeroResumido, Telefone } from './comum.js'
 import type { IdDaMensagem, StatusDaMensagem } from './mensagens.js'
 import type { CategoriaDoTemplate, IdDoTemplate, QualidadeDoTemplate, StatusDoTemplate } from './templates.js'
 
@@ -17,12 +17,13 @@ interface ContatoDoEvento {
   nome?: string | null
 }
 
-interface NumeroDoEvento {
-  telefone: Telefone
-}
+/** O número em que a mensagem chegou ou saiu. Mande o `id` no campo `numero` do envio para responder pela mesma linha. */
+type NumeroDoEvento = NumeroResumido
 
 /** A mensagem foi enviada, entregue, lida ou falhou. */
 export interface MensagemStatusAtualizado extends EventoBase<'message.status_updated'> {
+  /** Nulo quando o número não existe mais. */
+  numero: NumeroDoEvento | null
   mensagem: {
     id: IdDaMensagem
     status: StatusDaMensagem
@@ -34,6 +35,7 @@ export interface MensagemStatusAtualizado extends EventoBase<'message.status_upd
 
 /** O contato tocou num botão de resposta de um template. */
 export interface RespostaDeBotaoRecebida extends EventoBase<'message.button_reply'> {
+  numero: NumeroDoEvento | null
   contato: ContatoDoEvento
   resposta: {
     payload: string | null
@@ -53,6 +55,8 @@ export interface RespostaDeBotaoRecebida extends EventoBase<'message.button_repl
 
 /** O contato escreveu para o número. */
 export interface MensagemRecebida extends EventoBase<'message.received'> {
+  /** Em que número o contato escreveu: responda pelo mesmo com `numero: evento.numero.id`. */
+  numero: NumeroDoEvento | null
   contato: ContatoDoEvento
   mensagem: {
     id: IdDaMensagem
@@ -67,6 +71,7 @@ export interface MensagemRecebida extends EventoBase<'message.received'> {
 
 /** Alguém respondeu pelo app do WhatsApp Business no número em coexistência. */
 export interface MensagemEnviadaPeloApp extends EventoBase<'message.sent_from_app'> {
+  numero: NumeroDoEvento | null
   contato: ContatoDoEvento
   mensagem: {
     id: IdDaMensagem
@@ -122,6 +127,8 @@ export interface NomeDoNumeroAtualizado extends EventoBase<'number.name_status'>
 
 /** A Meta recusou a cobrança de um envio do cliente. */
 export interface ProblemaDePagamento extends EventoBase<'account.payment_issue'> {
+  /** O número da mensagem recusada; nulo sem mensagem. */
+  numero: NumeroDoEvento | null
   codigo: string
   mensagemId: IdDaMensagem | null
   em: DataHora
@@ -129,6 +136,8 @@ export interface ProblemaDePagamento extends EventoBase<'account.payment_issue'>
 
 /** O contato saiu da lista do cliente. */
 export interface ContatoSaiu extends EventoBase<'contact.opted_out'> {
+  /** O número da mensagem com que o contato saiu; nulo quando a saída não veio de uma mensagem. */
+  numero: NumeroDoEvento | null
   contato: ContatoDoEvento
   origem: string
   motivo: string | null
@@ -138,6 +147,7 @@ export interface ContatoSaiu extends EventoBase<'contact.opted_out'> {
 
 /** O contato voltou a receber do cliente. */
 export interface ContatoVoltou extends EventoBase<'contact.opted_in'> {
+  numero: NumeroDoEvento | null
   contato: ContatoDoEvento
   origem: string
   em: DataHora
