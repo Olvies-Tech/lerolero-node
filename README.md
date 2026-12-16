@@ -184,6 +184,23 @@ if (midia.sucesso) {
 
 O mesmo arquivo enviado de novo devolve a mesma mídia: dá para subir em todo envio sem acumular cópias.
 
+Para baixar um arquivo, o que você subiu ou o que o contato mandou (o `midiaId` do `message.received`):
+
+```ts
+import { writeFile } from 'node:fs/promises'
+import { LeroLero } from '@lerolero/sdk'
+
+const lero = LeroLero()
+
+const arquivo = await lero.midias.baixar('med_n2puafxsookj5fziq7qr5c46')
+if (arquivo.sucesso) {
+  await writeFile(arquivo.dados.nome ?? 'arquivo', arquivo.dados.conteudo)
+  console.log(arquivo.dados.tipo, arquivo.dados.tamanho)
+}
+```
+
+Vem os bytes, o tipo do conteúdo e o nome. Mídia de outra conta, ou de um cliente fora do escopo da chave, volta 404 (`EXM-0007`), como nos outros métodos, sem lançar.
+
 </details>
 
 <details>
@@ -497,7 +514,7 @@ você.
 | Recurso          | Métodos                                   | Rotas                  |
 | ---------------- | ----------------------------------------- | ---------------------- |
 | `lero.mensagens` | `enviar`, `obter`, `cancelar`             | `/v1/messages`         |
-| `lero.midias`    | `subir`, `obter`                          | `/v1/media`            |
+| `lero.midias`    | `subir`, `obter`, `baixar`                | `/v1/media`            |
 | `lero.templates` | `criar`, `listar`, `obter`                | `/v1/templates`        |
 | `lero.conversas` | `janela`                                  | `/v1/conversas/janela` |
 | `lero.optOuts`   | `adicionar`, `remover`                    | `/v1/opt-outs`         |

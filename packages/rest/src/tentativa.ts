@@ -1,6 +1,16 @@
 /** Uma ida à API: a resposta que voltou, ou por que não voltou. */
 export type Tentativa =
-  | { tipo: 'resposta'; status: number; texto: string; retryAfter: string | null; repetida: boolean }
+  | {
+      tipo: 'resposta'
+      status: number
+      texto: string
+      /** O corpo cru, para a leitura binária (download de arquivo). */
+      bytes: Uint8Array
+      tipoDeConteudo: string | null
+      disposicao: string | null
+      retryAfter: string | null
+      repetida: boolean
+    }
   | { tipo: 'grande_demais'; status: number }
   | { tipo: 'rede'; descricao: string }
   | { tipo: 'timeout' }
@@ -26,12 +36,15 @@ export async function tentarUmaVez(buscar: typeof fetch, requisicao: RequisicaoH
       signal: AbortSignal.timeout(requisicao.tempoLimiteMs),
       redirect: 'error',
     })
-    const texto = await lerAteOLimite(resposta, requisicao.limiteDaRespostaBytes)
-    if (texto === null) return { tipo: 'grande_demais', status: resposta.status }
+    const bytes = await lerAteOLimite(resposta, requisicao.limiteDaRespostaBytes)
+    if (bytes === null) return { tipo: 'grande_demais', status: resposta.status }
     return {
       tipo: 'resposta',
       status: resposta.status,
-      texto,
+      texto: new TextDecoder().decode(bytes),
+      bytes,
+      tipoDeConteudo: resposta.headers.get('content-type'),
+      disposicao: resposta.headers.get('content-disposition'),
       retryAfter: resposta.headers.get('retry-after'),
       repetida: resposta.headers.get(CABECALHO_DA_REPETICAO) === 'true',
     }
@@ -41,16 +54,16 @@ export async function tentarUmaVez(buscar: typeof fetch, requisicao: RequisicaoH
 }
 
 /**
- * O corpo em texto, ou `null` quando passa do limite: um servidor no caminho que responda sem parar não enche a
+ * O corpo em bytes, ou `null` quando passa do limite: um servidor no caminho que responda sem parar não enche a
  * memória de quem chama. Confere o `Content-Length` antes e conta os bytes enquanto lê.
  */
-async function lerAteOLimite(resposta: Response, limite: number): Promise<string | null> {
+async function lerAteOLimite(resposta: Response, limite: number): Promise<Uint8Array | null> {
   const declarado = Number(resposta.headers.get('content-length') ?? Number.NaN)
   if (Number.isFinite(declarado) && declarado > limite) {
     await resposta.body?.cancel()
     return null
   }
-  if (!resposta.body) return ''
+  if (!resposta.body) return new Uint8Array()
   const leitor = resposta.body.getReader()
   const partes: Uint8Array[] = []
   let total = 0
@@ -65,7 +78,7 @@ async function lerAteOLimite(resposta: Response, limite: number): Promise<string
     }
     partes.push(value)
   }
-  return new TextDecoder().decode(Buffer.concat(partes))
+  return Buffer.concat(partes)
 }
 
 function esgotouOTempo(erro: unknown): boolean {

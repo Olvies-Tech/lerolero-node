@@ -1,4 +1,4 @@
-import type { Ambiente, DetalhesDaChamada, ErroDaChamada, RespostaDaApi } from '@lerolero/types/v1'
+import type { Ambiente, ArquivoBaixado, DetalhesDaChamada, ErroDaChamada, RespostaDaApi } from '@lerolero/types/v1'
 import { type ChaveDaApi, lerChave } from './chave.js'
 import {
   finitoNaoNegativo,
@@ -50,6 +50,8 @@ export interface OpcoesDaRequisicao {
   consulta?: Consulta
   cabecalhos?: Readonly<Record<string, string>>
   tempoLimiteMs?: number
+  /** O tamanho máximo da resposta só nesta chamada (ex.: um download maior que o limite do cliente). */
+  limiteDaRespostaBytes?: number
   retentativa?: OpcoesDeRetentativa
   /**
    * Manda `Idempotency-Key`, a mesma em todas as tentativas, gerada quando `chave` fica de fora, e passa a repetir também
@@ -79,6 +81,11 @@ export interface ClienteRest {
   put<T>(caminho: string, corpo?: CorpoDaRequisicao, opcoes?: OpcoesDaRequisicao): Promise<RespostaDaApi<T>>
   patch<T>(caminho: string, corpo?: CorpoDaRequisicao, opcoes?: OpcoesDaRequisicao): Promise<RespostaDaApi<T>>
   delete<T>(caminho: string, opcoes?: OpcoesDaRequisicao): Promise<RespostaDaApi<T>>
+  /**
+   * GET de um arquivo: devolve os bytes, o tipo do conteúdo e o nome do `Content-Disposition`. Os erros chegam como nos
+   * outros métodos (o envelope JSON da API).
+   */
+  baixar(caminho: string, opcoes?: OpcoesDaRequisicao): Promise<RespostaDaApi<ArquivoBaixado>>
 }
 
 type Metodo = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
@@ -102,6 +109,7 @@ interface Pedido {
   readonly caminho: string
   readonly corpo: CorpoDaRequisicao | undefined
   readonly opcoes: OpcoesDaRequisicao
+  readonly binario?: boolean
 }
 
 /** A retentativa já decidida para um pedido: as opções do cliente com as da requisição por cima. */
@@ -134,6 +142,14 @@ export function criarClienteRest(opcoes: OpcoesDoClienteRest = {}): ClienteRest 
   })
   const chamar = <T>(metodo: Metodo, caminho: string, corpo?: CorpoDaRequisicao, extras: OpcoesDaRequisicao = {}) =>
     requisitar<T>(configuracao, { metodo, caminho, corpo, opcoes: extras })
+  const baixar = (caminho: string, extras: OpcoesDaRequisicao = {}) =>
+    requisitar<ArquivoBaixado>(configuracao, {
+      metodo: 'GET',
+      caminho,
+      corpo: undefined,
+      opcoes: extras,
+      binario: true,
+    })
 
   return Object.freeze({
     ambiente: configuracao.chave?.ambiente ?? null,
@@ -146,6 +162,7 @@ export function criarClienteRest(opcoes: OpcoesDoClienteRest = {}): ClienteRest 
     patch: <T>(caminho: string, corpo?: CorpoDaRequisicao, extras?: OpcoesDaRequisicao) =>
       chamar<T>('PATCH', caminho, corpo, extras),
     delete: <T>(caminho: string, extras?: OpcoesDaRequisicao) => chamar<T>('DELETE', caminho, undefined, extras),
+    baixar,
   })
 }
 
@@ -170,6 +187,7 @@ function problemaNoPedido(pedido: Pedido): string | null {
   return primeiroProblema(
     problemaNoCaminho(pedido.caminho),
     problemaNoPositivo('tempoLimiteMs', pedido.opcoes.tempoLimiteMs),
+    problemaNoPositivo('limiteDaRespostaBytes', pedido.opcoes.limiteDaRespostaBytes),
     problemaNaRetentativa(pedido.opcoes.retentativa),
   )
 }
@@ -294,7 +312,7 @@ function montarRequisicao(
     metodo: pedido.metodo,
     corpo: json ? JSON.stringify(pedido.corpo) : pedido.corpo,
     tempoLimiteMs: pedido.opcoes.tempoLimiteMs ?? configuracao.tempoLimiteMs,
-    limiteDaRespostaBytes: configuracao.limiteDaRespostaBytes,
+    limiteDaRespostaBytes: pedido.opcoes.limiteDaRespostaBytes ?? configuracao.limiteDaRespostaBytes,
     cabecalhos,
   }
 }
@@ -318,6 +336,7 @@ function montarCabecalhos(
 ): Headers | null {
   try {
     const cabecalhos = new Headers({ Accept: 'application/json', 'User-Agent': agenteDoUsuario() })
+    if (pedido.binario) cabecalhos.set('Accept', '*/*')
     for (const extras of [configuracao.cabecalhos, pedido.opcoes.cabecalhos ?? {}]) {
       for (const [nome, valor] of Object.entries(extras)) cabecalhos.set(nome, valor)
     }
@@ -353,10 +372,35 @@ function concluir<T>(
     return falha(erro, { ...parcial, status: tentativa.status, repetida: false })
   }
   const detalhes = { ...parcial, status: tentativa.status, repetida: tentativa.repetida }
+  if (pedido.binario && tentativa.status >= 200 && tentativa.status < 300) {
+    const arquivo: ArquivoBaixado = {
+      conteudo: tentativa.bytes,
+      tipo: tentativa.tipoDeConteudo,
+      nome: nomeDoArquivo(tentativa.disposicao),
+      tamanho: tentativa.bytes.byteLength,
+    }
+    return { sucesso: true, dados: arquivo as T, erro: null, detalhes }
+  }
   const interpretada = interpretarResposta(tentativa.status, tentativa.texto)
   if (!interpretada.sucesso) return falha(interpretada.erro, detalhes)
   // Fronteira de confiança: `data` tem o formato que a rota documenta no OpenAPI. É a única afirmação de tipo do SDK.
   return { sucesso: true, dados: interpretada.dados as T, erro: null, detalhes }
+}
+
+/** O nome do `Content-Disposition`: o `filename*` (UTF-8) quando vem, senão o `filename`. */
+function nomeDoArquivo(disposicao: string | null): string | null {
+  if (!disposicao) return null
+  const estendido = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(disposicao)?.[1]
+  if (estendido) {
+    try {
+      return decodeURIComponent(estendido.trim())
+    } catch {
+      // Cai no filename simples.
+    }
+  }
+  const simples = /filename\s*=\s*("([^"]*)"|[^;]+)/i.exec(disposicao)
+  const nome = (simples?.[2] ?? simples?.[1])?.trim()
+  return nome ? nome : null
 }
 
 function falhaPorTempo(metodo: Metodo, chaveDeIdempotencia: string | null, tempoLimiteMs: number): ErroDaChamada {

@@ -2,7 +2,7 @@ import { type Efeitos, type OpcoesDoClienteRest, criarClienteRest } from '@lerol
 
 /** Uma resposta da API simulada, ou uma falha do `fetch` (rede ou tempo esgotado). */
 export type Roteiro =
-  | { status: number; corpo?: unknown; cabecalhos?: Record<string, string> }
+  | { status: number; corpo?: unknown; bruto?: Uint8Array; cabecalhos?: Record<string, string> }
   | { falha: 'timeout' | 'rede' }
 
 export interface ChamadaRegistrada {
@@ -33,7 +33,7 @@ export function apiSimulada(...roteiro: Roteiro[]) {
     const passo = roteiro[Math.min(chamadas.length - 1, roteiro.length - 1)]
     if (!passo) throw new Error('A API simulada ficou sem roteiro.')
     if ('falha' in passo) throw falhaDoFetch(passo.falha)
-    const corpo = passo.corpo === undefined ? null : JSON.stringify(passo.corpo)
+    const corpo = passo.bruto ?? (passo.corpo === undefined ? null : JSON.stringify(passo.corpo))
     return new Response(corpo, { status: passo.status, headers: passo.cabecalhos ?? {} })
   }
 

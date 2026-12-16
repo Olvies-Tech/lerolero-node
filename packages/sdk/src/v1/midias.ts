@@ -1,5 +1,5 @@
 import { type ClienteRest, recusaAntesDaChamada, rota } from '@lerolero/rest'
-import type { IdDaMidia, Midia, RespostaDaApi } from '@lerolero/types/v1'
+import type { ArquivoBaixado, IdDaMidia, Midia, RespostaDaApi } from '@lerolero/types/v1'
 
 /** O arquivo a subir: o conteúdo, o nome (com a extensão) e o tipo do conteúdo. */
 export interface ArquivoDaMidia {
@@ -24,7 +24,19 @@ export interface Midias {
 
   /** A mídia pelo id: tipo, nome, tamanho e SHA-256. */
   obter(id: IdDaMidia): Promise<RespostaDaApi<Midia>>
+
+  /**
+   * Baixa o arquivo da mídia: a que você subiu ou a que o contato mandou (o `midiaId` do `message.received`). Devolve os
+   * bytes, o tipo do conteúdo e o nome. Aceita até 101 MB; passe `limiteDaRespostaBytes` para mudar.
+   *
+   * @example
+   * const arquivo = await lero.midias.baixar(evento.mensagem.midiaId)
+   * if (arquivo.sucesso) await writeFile(arquivo.dados.nome ?? 'arquivo', arquivo.dados.conteudo)
+   */
+  baixar(id: IdDaMidia, opcoes?: { limiteDaRespostaBytes?: number }): Promise<RespostaDaApi<ArquivoBaixado>>
 }
+
+const LIMITE_DO_DOWNLOAD_BYTES = 101 * 1024 * 1024
 
 // O nome e o tipo vão no cabeçalho da parte do multipart: quebra de linha, aspas ou barra invertida poderiam abrir um
 // cabeçalho novo ou fechar o filename antes da hora, então nem chegam ao FormData.
@@ -38,6 +50,10 @@ export function criarMidias(rest: ClienteRest): Midias {
       return problema ? recusaAntesDaChamada(problema) : rest.post('/media', formularioDoArquivo(arquivo))
     },
     obter: (id) => rest.get(rota`/media/${id}`),
+    baixar: (id, opcoes) =>
+      rest.baixar(rota`/media/${id}/arquivo`, {
+        limiteDaRespostaBytes: opcoes?.limiteDaRespostaBytes ?? LIMITE_DO_DOWNLOAD_BYTES,
+      }),
   }
 }
 

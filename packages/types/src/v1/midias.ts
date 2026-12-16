@@ -17,3 +17,15 @@ export interface Midia {
   sha256: string
   criadaEm: DataHora
 }
+
+/** Um arquivo baixado da API: os bytes, o tipo do conteúdo e o nome que a API mandou. */
+export interface ArquivoBaixado {
+  /** Os bytes do arquivo (no Node, um `Buffer`). */
+  conteudo: Uint8Array
+  /** Ex.: `application/pdf` ou `audio/ogg`. */
+  tipo: string | null
+  /** Ex.: `exame-de-sangue.pdf`. Sem nome guardado, vem o id da mídia com a extensão do tipo. */
+  nome: string | null
+  /** Tamanho em bytes. */
+  tamanho: number
+}

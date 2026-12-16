@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CHAVE_DE_TESTE, apiSimulada, sucesso } from '../../../test/apoio/apiSimulada.js'
+import { CHAVE_DE_TESTE, apiSimulada, erro, sucesso } from '../../../test/apoio/apiSimulada.js'
 import { LeroLero } from '../src/v1/index.js'
 
 type Cliente = ReturnType<typeof LeroLero>
@@ -152,6 +152,81 @@ describe('midias.subir', () => {
     expect(api.chamadas[0]?.cabecalhos.get('content-type')).toBeNull()
     expect(arquivo.type).toBe('application/pdf')
     expect(await arquivo.text()).toBe('%PDF-1.4')
+  })
+})
+
+describe('midias.baixar', () => {
+  const pdf = new TextEncoder().encode('%PDF-1.4 exame')
+
+  it('baixa os bytes da rota do arquivo, com o tipo e o nome do Content-Disposition', async () => {
+    const api = apiSimulada({
+      status: 200,
+      bruto: pdf,
+      cabecalhos: {
+        'content-type': 'application/pdf',
+        'content-disposition': "attachment; filename=exame.pdf; filename*=UTF-8''exame-de-sangue%20%C3%A1.pdf",
+      },
+    })
+    const lero = LeroLero({ chave: CHAVE_DE_TESTE, efeitos: api.efeitos })
+
+    const arquivo = await lero.midias.baixar('med_1')
+
+    expect(api.chamadas[0]?.metodo).toBe('GET')
+    expect(api.chamadas[0]?.url.pathname).toBe('/v1/media/med_1/arquivo')
+    expect(api.chamadas[0]?.cabecalhos.get('accept')).toBe('*/*')
+    if (!arquivo.sucesso) throw new Error('deveria baixar')
+    expect(new TextDecoder().decode(arquivo.dados.conteudo)).toBe('%PDF-1.4 exame')
+    expect(arquivo.dados).toMatchObject({
+      tipo: 'application/pdf',
+      nome: 'exame-de-sangue á.pdf',
+      tamanho: pdf.byteLength,
+    })
+    expect(arquivo.detalhes.status).toBe(200)
+  })
+
+  it('sem filename* usa o filename simples, e sem Content-Disposition o nome vem nulo', async () => {
+    const comNome = apiSimulada({
+      status: 200,
+      bruto: pdf,
+      cabecalhos: { 'content-disposition': 'attachment; filename="audio.ogg"' },
+    })
+    const semNome = apiSimulada({ status: 200, bruto: pdf })
+
+    const primeiro = await LeroLero({ chave: CHAVE_DE_TESTE, efeitos: comNome.efeitos }).midias.baixar('med_1')
+    const segundo = await LeroLero({ chave: CHAVE_DE_TESTE, efeitos: semNome.efeitos }).midias.baixar('med_1')
+
+    expect(primeiro.dados?.nome).toBe('audio.ogg')
+    expect(segundo.dados?.nome).toBeNull()
+  })
+
+  it('mídia que não existe ou fora do escopo da chave volta como 404 com o erro da API, sem lançar', async () => {
+    const api = apiSimulada({ status: 404, corpo: erro('EXM-0007', 'Mídia não encontrada.', 4) })
+    const lero = LeroLero({ chave: CHAVE_DE_TESTE, efeitos: api.efeitos })
+
+    const arquivo = await lero.midias.baixar('med_naoexiste')
+
+    expect(arquivo.sucesso).toBe(false)
+    expect(arquivo.dados).toBeNull()
+    expect(arquivo.erro).toMatchObject({ categoria: 'nao_encontrado', status: 404, code: 'EXM-0007' })
+  })
+
+  it('arquivo maior que o limite pedido falha como resposta_grande', async () => {
+    const api = apiSimulada({ status: 200, bruto: pdf })
+    const lero = LeroLero({ chave: CHAVE_DE_TESTE, efeitos: api.efeitos })
+
+    const arquivo = await lero.midias.baixar('med_1', { limiteDaRespostaBytes: 4 })
+
+    expect(arquivo.erro).toMatchObject({ categoria: 'resposta_grande', limiteBytes: 4 })
+  })
+
+  it('os métodos JSON continuam pedindo application/json', async () => {
+    const api = apiSimulada({ status: 200, corpo: sucesso({ id: 'med_1' }) })
+    const lero = LeroLero({ chave: CHAVE_DE_TESTE, efeitos: api.efeitos })
+
+    const midia = await lero.midias.obter('med_1')
+
+    expect(api.chamadas[0]?.cabecalhos.get('accept')).toBe('application/json')
+    expect(midia.dados).toEqual({ id: 'med_1' })
   })
 })
 
