@@ -537,9 +537,28 @@ if (ehErro(resultado, Erros.Mensagens.JanelaFechada)) {
 | `configuracao`   | O SDK recusou antes de chamar a API: chave fora do formato, `urlBase` sem https, id vazio, `.` ou `..`, opção inválida. |
 | `resposta_grande` | A resposta passou de `limiteDaRespostaBytes` (padrão 10 MB) e não foi lida.            |
 
-`ehDaFamilia(resultado, 'EXMT')` reconhece uma família inteira (aqui, os erros que vêm da Meta). Os 81 códigos, com o
+`ehDaFamilia(resultado, 'EXMT')` reconhece uma família inteira (aqui, os erros que vêm da Meta). Os 84 códigos, com o
 significado e o que fazer, estão em [lerolero.tech/docs/referencia/erros](https://lerolero.tech/docs/referencia/erros)
 e no `CATALOGO_DE_ERROS` do SDK.
+
+### Manutenção programada
+
+Numa manutenção que tira a API do ar, toda rota responde `503` com o código `EXP-0001` e o cabeçalho `Retry-After` (os
+segundos até a previsão de volta). Não é falha do seu código. Se o `Retry-After` couber no teto da espera
+(`esperaMaximaMs`), o SDK espera e repete sozinho quando é seguro; se não couber, devolve o erro na hora, com a previsão
+em `erro.manutencao`, para você agendar a nova tentativa em vez de segurar quem chamou. As mensagens dos seus contatos
+ficam guardadas na Meta e chegam quando a API voltar.
+
+```ts
+import { LeroLero } from '@lerolero/sdk'
+
+const lero = LeroLero()
+const resultado = await lero.mensagens.enviar({ to: '+5511993185520', template: 'pedido_saiu' })
+
+if (!resultado.sucesso && resultado.erro.categoria === 'indisponivel' && resultado.erro.manutencao) {
+  console.log(`Em manutenção até ${resultado.erro.manutencao.ate ?? 'em breve'}: ${resultado.erro.manutencao.texto ?? ''}`)
+}
+```
 
 ## Retentativa e idempotência
 

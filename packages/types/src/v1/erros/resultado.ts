@@ -39,6 +39,18 @@ export interface FalhaDaApi {
   /** Repetir o mesmo pedido mais tarde resolve. O SDK já repete sozinho quando é seguro. */
   repetivel: boolean | null
   erros: readonly ErroDaApi[]
+  /**
+   * Preenchido no 503 `EXP-0001` (`erro: "EM_MANUTENCAO"`): a previsão de volta (`ate`, ISO no horário de Brasília) e o
+   * aviso da equipe (`texto`). Nos outros erros, `null`. O SDK repete sozinho enquanto o `Retry-After` couber no teto da
+   * espera; acima disso devolve este erro para você agendar a nova tentativa.
+   */
+  manutencao?: ManutencaoDaApi | null
+}
+
+/** A manutenção programada que tirou a API do ar (503 `EXP-0001`). */
+export interface ManutencaoDaApi {
+  ate: string | null
+  texto: string | null
 }
 
 /** A requisição não chegou à API (DNS, conexão recusada ou derrubada). */

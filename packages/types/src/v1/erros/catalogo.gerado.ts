@@ -2,7 +2,7 @@
 import type { EntradaDoCatalogo } from './entrada.js'
 
 /** As famílias de erro: `EX` + a sigla do assunto. */
-export type FamiliaDoErro = 'EXA' | 'EXC' | 'EXN' | 'EXM' | 'EXTP' | 'EXBV' | 'EXCP' | 'EXW' | 'EXMT' | 'EXF'
+export type FamiliaDoErro = 'EXA' | 'EXC' | 'EXN' | 'EXM' | 'EXTP' | 'EXBV' | 'EXCP' | 'EXW' | 'EXMT' | 'EXF' | 'EXP'
 
 /** O nome de cada família, como na documentação. */
 export const FAMILIAS_DE_ERRO: Readonly<Record<FamiliaDoErro, string>> = {
@@ -16,6 +16,7 @@ export const FAMILIAS_DE_ERRO: Readonly<Record<FamiliaDoErro, string>> = {
   EXW: "Webhook",
   EXMT: "Meta",
   EXF: "Faturamento",
+  EXP: "Plataforma",
 }
 
 /** Todos os códigos que a API devolve hoje. */
@@ -103,6 +104,7 @@ export type CodigoConhecido =
   | 'EXF-0002'
   | 'EXF-0003'
   | 'EXF-0004'
+  | 'EXP-0001'
 
 /** O catálogo: família, status HTTP, `type`, o significado e como resolver de cada código. */
 export const CATALOGO_DE_ERROS: Readonly<Record<CodigoConhecido, EntradaDoCatalogo>> = {
@@ -189,6 +191,7 @@ export const CATALOGO_DE_ERROS: Readonly<Record<CodigoConhecido, EntradaDoCatalo
   'EXF-0002': { familia: 'EXF', status: 422, type: 2, significado: "O serviço de pagamentos recusou o pedido; a `description` traz o motivo", comoResolver: "Corrigir o que o motivo aponta (ex.: dados do cartão) e tentar de novo", repetivel: false },
   'EXF-0003': { familia: 'EXF', status: 502, type: 0, significado: "O serviço de pagamentos ainda não oferece essa operação (502)", comoResolver: "Falar com o suporte", repetivel: false },
   'EXF-0004': { familia: 'EXF', status: 409, type: 3, significado: "O plano ainda não está à venda nessa periodicidade: falta o preço dele no serviço de pagamentos", comoResolver: "Escolher outra periodicidade ou falar com o suporte", repetivel: false },
+  'EXP-0001': { familia: 'EXP', status: 503, type: 0, significado: "O LeroLero está em manutenção programada que bloqueia a API (503 com `Retry-After`, `erro: \"EM_MANUTENCAO\"`, `ate` e `texto`)", comoResolver: "Esperar o `Retry-After` e tentar de novo; não é falha do seu código", repetivel: true },
 }
 
 /**
@@ -383,5 +386,9 @@ export const Erros = {
     AindaSemRota: 'EXF-0003',
     /** EXF-0004 · O plano ainda não está à venda nessa periodicidade: falta o preço dele no serviço de pagamentos. Como resolver: Escolher outra periodicidade ou falar com o suporte. */
     PlanoSemPreco: 'EXF-0004',
+  },
+  Plataforma: {
+    /** EXP-0001 · O LeroLero está em manutenção programada que bloqueia a API (503 com `Retry-After`). Como resolver: Esperar o `Retry-After` e tentar de novo; não é falha do seu código. */
+    EmManutencao: 'EXP-0001',
   },
 } as const

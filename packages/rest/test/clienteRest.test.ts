@@ -222,6 +222,59 @@ describe('retentativa', () => {
     expect(resultado.erro).toMatchObject({ categoria: 'limite', code: 'EXA-0004', repetivel: true })
   })
 
+  it('no 503 EXP-0001 de manutenção longa devolve a previsão e o aviso sem segurar quem chamou', async () => {
+    const corpo = {
+      data: null,
+      errors: [{ code: 'EXP-0001', description: 'O LeroLero está em manutenção.', type: 0 }],
+      erro: 'EM_MANUTENCAO',
+      ate: '2026-12-20T02:00:00-03:00',
+      texto: 'Trocando o banco de servidor.',
+    }
+    const api = apiSimulada({ status: 503, corpo, cabecalhos: { 'Retry-After': '1800' } })
+
+    const resultado = await api.cliente().post('/messages', {})
+
+    expect(api.chamadas).toHaveLength(1)
+    expect(resultado.erro).toMatchObject({
+      categoria: 'indisponivel',
+      status: 503,
+      code: 'EXP-0001',
+      familia: 'EXP',
+      repetivel: true,
+      manutencao: { ate: '2026-12-20T02:00:00-03:00', texto: 'Trocando o banco de servidor.' },
+    })
+  })
+
+  it('no 503 EXP-0001 curto o GET espera o Retry-After e segue quando a API volta', async () => {
+    const api = apiSimulada(
+      {
+        status: 503,
+        corpo: {
+          data: null,
+          errors: [{ code: 'EXP-0001', description: 'Em manutenção.', type: 0 }],
+          erro: 'EM_MANUTENCAO',
+          ate: null,
+          texto: null,
+        },
+        cabecalhos: { 'Retry-After': '3' },
+      },
+      { status: 200, corpo: sucesso(true) },
+    )
+
+    const resultado = await api.cliente().get('/webhooks')
+
+    expect(resultado.sucesso).toBe(true)
+    expect(api.esperas).toEqual([3000])
+  })
+
+  it('503 sem o corpo da manutenção não preenche manutencao', async () => {
+    const api = apiSimulada({ status: 503 })
+
+    const resultado = await api.cliente({ retentativa: { maximo: 0 } }).get('/webhooks')
+
+    expect(resultado.erro).toMatchObject({ categoria: 'indisponivel', manutencao: null })
+  })
+
   it('repete POST com Idempotency-Key em 503 e mantém a mesma chave nas tentativas', async () => {
     const api = apiSimulada({ status: 503 }, { falha: 'timeout' }, { status: 202, corpo: sucesso({ id: 'msg_1' }) })
 
