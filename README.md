@@ -343,7 +343,7 @@ app.post('/webhooks/lero', express.raw({ type: 'application/json' }), (req, res)
       atualizarStatus(evento.mensagem.id, evento.mensagem.status)
       break
     case 'message.button_reply':
-      registrarResposta(evento.mensagemOriginal.metadata, evento.resposta.payload)
+      registrarResposta(evento.mensagemOriginal?.metadata ?? null, evento.resposta.payload)
       break
     case 'contact.opted_out':
       tirarDaLista(evento.contato.telefone)
@@ -374,7 +374,7 @@ export async function POST(requisicao: Request) {
 
   const evento = verificacao.dados
   if (evento.evento === 'message.button_reply') {
-    registrarResposta(evento.mensagemOriginal.metadata, evento.resposta.payload)
+    registrarResposta(evento.mensagemOriginal?.metadata ?? null, evento.resposta.payload)
   }
   return new Response(null, { status: 200 })
 }

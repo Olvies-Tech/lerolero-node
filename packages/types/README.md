@@ -20,7 +20,7 @@ import { CATALOGO_DE_ERROS, type EventoDoWebhook } from '@lerolero/types/v1'
 
 export function aoReceber(evento: EventoDoWebhook): string | null {
   if (evento.evento !== 'message.status_updated') return null
-  const erro = evento.mensagem.erro?.code
+  const erro = evento.mensagem.erro?.codigo
   return erro === 'EXMT-0004' ? CATALOGO_DE_ERROS[erro].comoResolver : evento.mensagem.status
 }
 ```
