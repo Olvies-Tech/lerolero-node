@@ -17,7 +17,8 @@
     "test:consumo": "node scripts/conferir-consumo.mjs",
     "test:integracao": "vitest run --config vitest.integracao.config.ts",
     "openapi:atualizar": "node scripts/atualizar-openapi.mjs && openapi-typescript openapi/v1.json -o packages/types/test/openapi.gerado.ts",
-    "erros:atualizar": "node scripts/gerar-catalogo-de-erros.mjs ../LeroLero ../lerolero-web"
+    "erros:atualizar": "node scripts/gerar-catalogo-de-erros.mjs ../LeroLero ../lerolero-web",
+    "eventos:atualizar": "node scripts/gerar-catalogo-de-eventos.mjs ../LeroLero"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.2",

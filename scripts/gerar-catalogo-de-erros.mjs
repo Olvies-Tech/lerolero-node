@@ -16,7 +16,7 @@ const TIPOS_DO_CUSTOM = { 'ErroTipo.Falha': 0, 'ErroTipo.Proibido': 6 }
 const STATUS_POR_TIPO = { 0: 502, 1: 500, 2: 422, 3: 409, 4: 404, 5: 401, 6: 403 }
 
 // Repetir o mesmo pedido mais tarde resolve: instabilidade ou limite de velocidade, sem nada a corrigir no pedido.
-const REPETIVEIS = new Set(['EXA-0004', 'EXN-0007', 'EXMT-0001', 'EXMT-0002', 'EXF-0001', 'EXBV-0004'])
+const REPETIVEIS = new Set(['EXA-0004', 'EXN-0007', 'EXMT-0001', 'EXMT-0002', 'EXF-0001', 'EXBV-0004', 'EXP-0001'])
 
 // Os nomes dos grupos de Erros no SDK, a partir das classes do CodeErroLero.
 const GRUPOS = {
@@ -28,12 +28,14 @@ const GRUPOS = {
   BoasVindas: 'BoasVindas',
   Campanha: 'Campanhas',
   Webhook: 'Webhooks',
+  Conversa: 'Conversas',
   Meta: 'Meta',
   Faturamento: 'Faturamento',
+  Plataforma: 'Plataforma',
 }
 
 // As famílias que a documentação ainda não tem.
-const NOMES_SEM_DOCUMENTACAO = { EXBV: 'Boas-vindas', EXF: 'Faturamento' }
+const NOMES_SEM_DOCUMENTACAO = { EXBV: 'Boas-vindas' }
 
 // Códigos cujo texto no backend é montado na hora (sem frase fixa) e que a documentação ainda não tem.
 const TEXTOS_ESCRITOS_AQUI = {
@@ -52,15 +54,6 @@ const TEXTOS_ESCRITOS_AQUI = {
   'EXN-0010': [
     'O plano não permite mais números da Meta: ao conectar, a conta já chegou no total; no envio, o número está além do plano e só recebe',
     'Trocar de plano em Faturamento ou escolher em Números quais números ficam no plano',
-  ],
-  'EXF-0002': [
-    'O serviço de pagamentos recusou o pedido; a `description` traz o motivo',
-    'Corrigir o que o motivo aponta (ex.: dados do cartão) e tentar de novo',
-  ],
-  'EXF-0003': ['O serviço de pagamentos ainda não oferece essa operação (502)', 'Falar com o suporte'],
-  'EXF-0004': [
-    'O plano ainda não está à venda nessa periodicidade: falta o preço dele no serviço de pagamentos',
-    'Escolher outra periodicidade ou falar com o suporte',
   ],
   'EXN-0011': [
     'A escolha dos números que ficam no plano não vale (acima do limite, número do Simulador ou conta sem plano)',

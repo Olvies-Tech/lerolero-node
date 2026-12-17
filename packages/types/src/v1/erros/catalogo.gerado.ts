@@ -2,7 +2,7 @@
 import type { EntradaDoCatalogo } from './entrada.js'
 
 /** As famílias de erro: `EX` + a sigla do assunto. */
-export type FamiliaDoErro = 'EXA' | 'EXC' | 'EXN' | 'EXM' | 'EXTP' | 'EXBV' | 'EXCP' | 'EXW' | 'EXMT' | 'EXF'
+export type FamiliaDoErro = 'EXA' | 'EXC' | 'EXN' | 'EXM' | 'EXTP' | 'EXBV' | 'EXCP' | 'EXW' | 'EXMT' | 'EXCV' | 'EXF' | 'EXP'
 
 /** O nome de cada família, como na documentação. */
 export const FAMILIAS_DE_ERRO: Readonly<Record<FamiliaDoErro, string>> = {
@@ -15,7 +15,9 @@ export const FAMILIAS_DE_ERRO: Readonly<Record<FamiliaDoErro, string>> = {
   EXCP: "Campanha",
   EXW: "Webhook",
   EXMT: "Meta",
+  EXCV: "Conversa",
   EXF: "Faturamento",
+  EXP: "Plataforma",
 }
 
 /** Todos os códigos que a API devolve hoje. */
@@ -65,6 +67,8 @@ export type CodigoConhecido =
   | 'EXM-0010'
   | 'EXM-0011'
   | 'EXM-0012'
+  | 'EXM-0013'
+  | 'EXM-0014'
   | 'EXTP-0001'
   | 'EXTP-0002'
   | 'EXTP-0003'
@@ -97,10 +101,17 @@ export type CodigoConhecido =
   | 'EXMT-0004'
   | 'EXMT-0005'
   | 'EXMT-0006'
+  | 'EXCV-0001'
+  | 'EXCV-0002'
+  | 'EXCV-0003'
+  | 'EXCV-0004'
+  | 'EXCV-0005'
+  | 'EXCV-0006'
   | 'EXF-0001'
   | 'EXF-0002'
   | 'EXF-0003'
   | 'EXF-0004'
+  | 'EXP-0001'
 
 /** O catálogo: família, status HTTP, `type`, o significado e como resolver de cada código. */
 export const CATALOGO_DE_ERROS: Readonly<Record<CodigoConhecido, EntradaDoCatalogo>> = {
@@ -147,8 +158,10 @@ export const CATALOGO_DE_ERROS: Readonly<Record<CodigoConhecido, EntradaDoCatalo
   'EXM-0008': { familia: 'EXM', status: 409, type: 3, significado: "`Idempotency-Key` repetida com corpo diferente", comoResolver: "Gerar uma chave nova para cada envio diferente", repetivel: false },
   'EXM-0009': { familia: 'EXM', status: 404, type: 4, significado: "Mensagem não encontrada", comoResolver: "Conferir o id (`msg_...`)", repetivel: false },
   'EXM-0010': { familia: 'EXM', status: 422, type: 2, significado: "Data de agendamento no passado ou além do limite", comoResolver: "Mandar `agendarPara` no futuro, com fuso (`-03:00`)", repetivel: false },
-  'EXM-0011': { familia: 'EXM', status: 409, type: 3, significado: "A mensagem já saiu da fila e não pode mais ser cancelada", comoResolver: "Acompanhe o status dela pelo GET ou pelo webhook", repetivel: false },
-  'EXM-0012': { familia: 'EXM', status: 404, type: 4, significado: "Contato não encontrado neste cliente", comoResolver: "Confira o telefone em E.164 e o cliente, ou registre o aceite para criar o contato", repetivel: false },
+  'EXM-0011': { familia: 'EXM', status: 409, type: 3, significado: "Cancelar uma mensagem que já saiu da fila (`DELETE /v1/messages/{id}` fora de `queued`, 409)", comoResolver: "Nada a fazer pelo cancelamento: acompanhar o status da mensagem pelo `GET` ou pelo webhook", repetivel: false },
+  'EXM-0012': { familia: 'EXM', status: 404, type: 4, significado: "Contato não encontrado naquele cliente (`GET`, `PATCH` ou revogar o aceite de um telefone que o cliente não tem, 404)", comoResolver: "Conferir o telefone em E.164 e o cliente, ou registrar o aceite, que cria o contato", repetivel: false },
+  'EXM-0013': { familia: 'EXM', status: 422, type: 2, significado: "Marcar como lida uma mensagem que não foi recebida", comoResolver: "Usar o id de uma mensagem que o contato mandou (`message.received`)", repetivel: false },
+  'EXM-0014': { familia: 'EXM', status: 422, type: 2, significado: "Mensagem antiga demais para marcar como lida", comoResolver: "Marcar a última mensagem do contato; a Meta aceita as dos últimos 30 dias", repetivel: false },
   'EXTP-0001': { familia: 'EXTP', status: 404, type: 4, significado: "Template não encontrado", comoResolver: "Conferir o nome (minúsculo, com `_`) ou criar em Templates", repetivel: false },
   'EXTP-0002': { familia: 'EXTP', status: 422, type: 2, significado: "Template existe, mas ainda não foi aprovado para esse cliente", comoResolver: "Esperar a aprovação; o status por cliente está em Templates", repetivel: false },
   'EXTP-0003': { familia: 'EXTP', status: 409, type: 3, significado: "Template pausado ou desativado pela Meta por qualidade", comoResolver: "Usar outro template; pausado volta em algumas horas, desativado precisa de um novo", repetivel: false },
@@ -178,13 +191,20 @@ export const CATALOGO_DE_ERROS: Readonly<Record<CodigoConhecido, EntradaDoCatalo
   'EXMT-0001': { familia: 'EXMT', status: 502, type: 0, significado: "A Meta está instável ou limitou a velocidade", comoResolver: "Nada: o LeroLero tenta de novo sozinho (5 s, 30 s, 5 min, 30 min)", repetivel: true },
   'EXMT-0002': { familia: 'EXMT', status: 502, type: 0, significado: "Muitas mensagens para o mesmo contato em pouco tempo", comoResolver: "Nada: o LeroLero tenta de novo mais tarde", repetivel: true },
   'EXMT-0003': { familia: 'EXMT', status: 403, type: 6, significado: "O contato atingiu o limite de mensagens de marketing que a Meta permite receber", comoResolver: "Não reenviar agora; tentar outro dia", repetivel: false },
-  'EXMT-0004': { familia: 'EXMT', status: 403, type: 6, significado: "Problema de pagamento na conta Meta do cliente (cartão recusado ou ausente)", comoResolver: "Cadastrar ou trocar o cartão no WhatsApp Manager; o painel mostra o link", repetivel: false },
+  'EXMT-0004': { familia: 'EXMT', status: 403, type: 6, significado: "Problema de pagamento na conta Meta do cliente: cartão recusado ou ausente, ou país e moeda da conta do WhatsApp não configurados", comoResolver: "Cartão: cadastrar ou trocar no WhatsApp Manager. País e moeda: configurar no Gerenciador de Pagamentos. A cada 15 minutos um envio pago passa para conferir; depois de resolver, use \"Já resolvi na Meta\" no painel", repetivel: false },
   'EXMT-0005': { familia: 'EXMT', status: 401, type: 5, significado: "Acesso à conta do WhatsApp do cliente perdido, numa operação já configurada: token inválido, expirado ou revogado, ou permissão removida (códigos 3, 10 e 200 a 299 da Meta). Ou: No cadastro ou na reconexão: a Meta recusou o token que a pessoa acabou de informar", comoResolver: "Reconectar o número em Números, concedendo todas as permissões pedidas. Ou: Gerar um token novo do usuário do sistema, com as permissões `whatsapp_business_messaging` e `whatsapp_business_management`, e colar de novo", repetivel: false },
   'EXMT-0006': { familia: 'EXMT', status: 502, type: 0, significado: "A Meta recusou por outro motivo. Na conexão pelo Embedded Signup: o `code` é inválido, venceu ou já foi usado (`field: code`). Se a Meta estiver fora do ar ou sem resposta, a conexão volta `EXMT-0001` em 502", comoResolver: "Ler a `description`, que traz a mensagem da Meta; na conexão, abrir o popup de novo para gerar outro code", repetivel: false },
-  'EXF-0001': { familia: 'EXF', status: 502, type: 0, significado: "O serviço de pagamentos está fora do ar ou não respondeu", comoResolver: "Tente de novo em alguns minutos", repetivel: true },
-  'EXF-0002': { familia: 'EXF', status: 422, type: 2, significado: "O serviço de pagamentos recusou o pedido; a `description` traz o motivo", comoResolver: "Corrigir o que o motivo aponta (ex.: dados do cartão) e tentar de novo", repetivel: false },
-  'EXF-0003': { familia: 'EXF', status: 502, type: 0, significado: "O serviço de pagamentos ainda não oferece essa operação (502)", comoResolver: "Falar com o suporte", repetivel: false },
-  'EXF-0004': { familia: 'EXF', status: 409, type: 3, significado: "O plano ainda não está à venda nessa periodicidade: falta o preço dele no serviço de pagamentos", comoResolver: "Escolher outra periodicidade ou falar com o suporte", repetivel: false },
+  'EXCV-0001': { familia: 'EXCV', status: 404, type: 4, significado: "Conversa não encontrada, de outro cliente ou fora do escopo da chave", comoResolver: "Conferir o id (`cnv_...`), que vem no `message.received` e na consulta da janela", repetivel: false },
+  'EXCV-0002': { familia: 'EXCV', status: 409, type: 3, significado: "No painel: outra pessoa da equipe já assumiu a conversa; a `description` diz quem", comoResolver: "Deixar com quem assumiu ou pedir a transferência para ela", repetivel: false },
+  'EXCV-0003': { familia: 'EXCV', status: 409, type: 3, significado: "A conversa já está com a automação: devolver sem atendimento aberto", comoResolver: "Nada a fazer: a sua integração já responde a conversa", repetivel: false },
+  'EXCV-0004': { familia: 'EXCV', status: 409, type: 3, significado: "O número está no modo Só a equipe: só pessoas respondem e não existe handoff pela API", comoResolver: "Trocar o modo de atendimento do número no painel para usar o handoff", repetivel: false },
+  'EXCV-0005': { familia: 'EXCV', status: 422, type: 2, significado: "No painel: a pessoa escolhida para atender não pode atender este cliente", comoResolver: "Escolher alguém com a permissão de responder conversas e com o cliente nos clientes dela", repetivel: false },
+  'EXCV-0006': { familia: 'EXCV', status: 409, type: 3, significado: "No painel: responder uma conversa sem assumir; ela está com a automação ou com outra pessoa", comoResolver: "Assumir a conversa antes de responder", repetivel: false },
+  'EXF-0001': { familia: 'EXF', status: 502, type: 0, significado: "O serviço de pagamentos está fora do ar, não respondeu a tempo ou respondeu 429 ou 5xx, mesmo depois das retentativas", comoResolver: "Tentar de novo em alguns minutos", repetivel: true },
+  'EXF-0002': { familia: 'EXF', status: 422, type: 2, significado: "O serviço de pagamentos recusou o pedido; a `description` traz a frase dele (cartão recusado, dado do cliente inválido)", comoResolver: "Ler a `description` e corrigir o dado", repetivel: false },
+  'EXF-0003': { familia: 'EXF', status: 502, type: 0, significado: "O LeroLero pediu algo que o serviço de pagamentos ainda não oferece (cofre de cartões e cobrança avulsa no cartão salvo)", comoResolver: "Falar com o suporte", repetivel: false },
+  'EXF-0004': { familia: 'EXF', status: 409, type: 3, significado: "O plano escolhido ainda não está à venda nessa periodicidade: falta o preço dele no serviço de pagamentos", comoResolver: "Escolher a outra periodicidade ou falar com o suporte", repetivel: false },
+  'EXP-0001': { familia: 'EXP', status: 503, type: 0, significado: "O LeroLero está em manutenção programada que bloqueia a API. O corpo traz `erro: \"EM_MANUTENCAO\"`, `ate` (previsão de volta, horário de Brasília) e `texto` (o aviso da equipe)", comoResolver: "Não é falha do seu código: espere o `Retry-After` (segundos até a previsão) e tente de novo. Não conte como erro do envio. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. O `/health` responde 200 com `manutencao: true`", repetivel: true },
 }
 
 /**
@@ -287,10 +307,14 @@ export const Erros = {
     NaoEncontrada: 'EXM-0009',
     /** EXM-0010 · Data de agendamento no passado ou além do limite. Como resolver: Mandar `agendarPara` no futuro, com fuso (`-03:00`). */
     AgendamentoInvalido: 'EXM-0010',
-    /** EXM-0011 · A mensagem já saiu da fila e não pode mais ser cancelada. Como resolver: Acompanhe o status dela pelo GET ou pelo webhook. */
+    /** EXM-0011 · Cancelar uma mensagem que já saiu da fila (`DELETE /v1/messages/{id}` fora de `queued`, 409). Como resolver: Nada a fazer pelo cancelamento: acompanhar o status da mensagem pelo `GET` ou pelo webhook. */
     NaoCancelavel: 'EXM-0011',
-    /** EXM-0012 · Contato não encontrado neste cliente. Como resolver: Confira o telefone em E.164 e o cliente, ou registre o aceite para criar o contato. */
+    /** EXM-0012 · Contato não encontrado naquele cliente (`GET`, `PATCH` ou revogar o aceite de um telefone que o cliente não tem, 404). Como resolver: Conferir o telefone em E.164 e o cliente, ou registrar o aceite, que cria o contato. */
     ContatoNaoEncontrado: 'EXM-0012',
+    /** EXM-0013 · Marcar como lida uma mensagem que não foi recebida. Como resolver: Usar o id de uma mensagem que o contato mandou (`message.received`). */
+    NaoRecebida: 'EXM-0013',
+    /** EXM-0014 · Mensagem antiga demais para marcar como lida. Como resolver: Marcar a última mensagem do contato; a Meta aceita as dos últimos 30 dias. */
+    LeituraAntiga: 'EXM-0014',
   },
   Templates: {
     /** EXTP-0001 · Template não encontrado. Como resolver: Conferir o nome (minúsculo, com `_`) ou criar em Templates. */
@@ -352,6 +376,20 @@ export const Erros = {
     /** EXW-0003 · Disparo de teste falhou (o seu servidor não respondeu 2xx). Como resolver: Ver a resposta do seu servidor na entrega; o teste pode ser repetido. */
     TesteFalhou: 'EXW-0003',
   },
+  Conversas: {
+    /** EXCV-0001 · Conversa não encontrada, de outro cliente ou fora do escopo da chave. Como resolver: Conferir o id (`cnv_...`), que vem no `message.received` e na consulta da janela. */
+    NaoEncontrada: 'EXCV-0001',
+    /** EXCV-0002 · No painel: outra pessoa da equipe já assumiu a conversa; a `description` diz quem. Como resolver: Deixar com quem assumiu ou pedir a transferência para ela. */
+    JaAssumida: 'EXCV-0002',
+    /** EXCV-0003 · A conversa já está com a automação: devolver sem atendimento aberto. Como resolver: Nada a fazer: a sua integração já responde a conversa. */
+    JaComAutomacao: 'EXCV-0003',
+    /** EXCV-0004 · O número está no modo Só a equipe: só pessoas respondem e não existe handoff pela API. Como resolver: Trocar o modo de atendimento do número no painel para usar o handoff. */
+    SoEquipe: 'EXCV-0004',
+    /** EXCV-0005 · No painel: a pessoa escolhida para atender não pode atender este cliente. Como resolver: Escolher alguém com a permissão de responder conversas e com o cliente nos clientes dela. */
+    SemAcesso: 'EXCV-0005',
+    /** EXCV-0006 · No painel: responder uma conversa sem assumir; ela está com a automação ou com outra pessoa. Como resolver: Assumir a conversa antes de responder. */
+    NaoAssumida: 'EXCV-0006',
+  },
   Meta: {
     /** EXMT-0001 · A Meta está instável ou limitou a velocidade. Como resolver: Nada: o LeroLero tenta de novo sozinho (5 s, 30 s, 5 min, 30 min). */
     Indisponivel: 'EXMT-0001',
@@ -359,7 +397,7 @@ export const Erros = {
     MuitasParaOContato: 'EXMT-0002',
     /** EXMT-0003 · O contato atingiu o limite de mensagens de marketing que a Meta permite receber. Como resolver: Não reenviar agora; tentar outro dia. */
     LimiteMarketingContato: 'EXMT-0003',
-    /** EXMT-0004 · Problema de pagamento na conta Meta do cliente (cartão recusado ou ausente). Como resolver: Cadastrar ou trocar o cartão no WhatsApp Manager; o painel mostra o link. */
+    /** EXMT-0004 · Problema de pagamento na conta Meta do cliente: cartão recusado ou ausente, ou país e moeda da conta do WhatsApp não configurados. Como resolver: Cartão: cadastrar ou trocar no WhatsApp Manager. País e moeda: configurar no Gerenciador de Pagamentos. A cada 15 minutos um envio pago passa para conferir; depois de resolver, use "Já resolvi na Meta" no painel. */
     PagamentoNaMeta: 'EXMT-0004',
     /** EXMT-0005 · Acesso à conta do WhatsApp do cliente perdido, numa operação já configurada: token inválido, expirado ou revogado, ou permissão removida (códigos 3, 10 e 200 a 299 da Meta). Ou: No cadastro ou na reconexão: a Meta recusou o token que a pessoa acabou de informar. Como resolver: Reconectar o número em Números, concedendo todas as permissões pedidas. Ou: Gerar um token novo do usuário do sistema, com as permissões `whatsapp_business_messaging` e `whatsapp_business_management`, e colar de novo. */
     AcessoPerdido: 'EXMT-0005',
@@ -367,13 +405,17 @@ export const Erros = {
     Recusou: 'EXMT-0006',
   },
   Faturamento: {
-    /** EXF-0001 · O serviço de pagamentos está fora do ar ou não respondeu. Como resolver: Tente de novo em alguns minutos. */
+    /** EXF-0001 · O serviço de pagamentos está fora do ar, não respondeu a tempo ou respondeu 429 ou 5xx, mesmo depois das retentativas. Como resolver: Tentar de novo em alguns minutos. */
     OlivesPayIndisponivel: 'EXF-0001',
-    /** EXF-0002 · O serviço de pagamentos recusou o pedido; a `description` traz o motivo. Como resolver: Corrigir o que o motivo aponta (ex.: dados do cartão) e tentar de novo. */
+    /** EXF-0002 · O serviço de pagamentos recusou o pedido; a `description` traz a frase dele (cartão recusado, dado do cliente inválido). Como resolver: Ler a `description` e corrigir o dado. */
     OlivesPayRecusou: 'EXF-0002',
-    /** EXF-0003 · O serviço de pagamentos ainda não oferece essa operação (502). Como resolver: Falar com o suporte. */
+    /** EXF-0003 · O LeroLero pediu algo que o serviço de pagamentos ainda não oferece (cofre de cartões e cobrança avulsa no cartão salvo). Como resolver: Falar com o suporte. */
     AindaSemRota: 'EXF-0003',
-    /** EXF-0004 · O plano ainda não está à venda nessa periodicidade: falta o preço dele no serviço de pagamentos. Como resolver: Escolher outra periodicidade ou falar com o suporte. */
+    /** EXF-0004 · O plano escolhido ainda não está à venda nessa periodicidade: falta o preço dele no serviço de pagamentos. Como resolver: Escolher a outra periodicidade ou falar com o suporte. */
     PlanoSemPreco: 'EXF-0004',
+  },
+  Plataforma: {
+    /** EXP-0001 · O LeroLero está em manutenção programada que bloqueia a API. O corpo traz `erro: "EM_MANUTENCAO"`, `ate` (previsão de volta, horário de Brasília) e `texto` (o aviso da equipe). Como resolver: Não é falha do seu código: espere o `Retry-After` (segundos até a previsão) e tente de novo. Não conte como erro do envio. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. O `/health` responde 200 com `manutencao: true`. */
+    EmManutencao: 'EXP-0001',
   },
 } as const

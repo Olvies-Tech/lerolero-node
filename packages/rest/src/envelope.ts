@@ -2,6 +2,7 @@ import {
   type CategoriaDoErroDaApi,
   type ErroDaApi,
   type FalhaDaApi,
+  type ManutencaoDaApi,
   type TipoDoErroDaApi,
   entradaDoCatalogo,
 } from '@lerolero/types/v1'
@@ -14,10 +15,10 @@ export function interpretarResposta(status: number, texto: string): RespostaInte
   const corpo = lerJson(texto)
   const erros = errosDoCorpo(corpo)
   if (status >= 200 && status < 300 && erros.length === 0) return { sucesso: true, dados: dadosDoCorpo(corpo) }
-  return { sucesso: false, erro: falhaDaApi(status, erros) }
+  return { sucesso: false, erro: falhaDaApi(status, erros, corpo) }
 }
 
-function falhaDaApi(status: number, erros: readonly ErroDaApi[]): FalhaDaApi {
+function falhaDaApi(status: number, erros: readonly ErroDaApi[], corpo: unknown): FalhaDaApi {
   const primeiro = erros[0]
   const code = primeiro?.code ?? `HTTP-${status}`
   const catalogo = entradaDoCatalogo(code)
@@ -33,7 +34,14 @@ function falhaDaApi(status: number, erros: readonly ErroDaApi[]): FalhaDaApi {
     comoResolver: catalogo?.comoResolver ?? null,
     repetivel: catalogo?.repetivel ?? null,
     erros,
+    manutencao: manutencaoDoCorpo(status, corpo),
   }
+}
+
+function manutencaoDoCorpo(status: number, corpo: unknown): ManutencaoDaApi | null {
+  if (status !== 503 || !ehObjeto(corpo) || corpo['erro'] !== 'EM_MANUTENCAO') return null
+  const texto = (valor: unknown) => (typeof valor === 'string' ? valor : null)
+  return { ate: texto(corpo['ate']), texto: texto(corpo['texto']) }
 }
 
 const CATEGORIAS_POR_STATUS: ReadonlyMap<number, CategoriaDoErroDaApi> = new Map([

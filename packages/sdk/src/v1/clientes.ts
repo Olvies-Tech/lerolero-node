@@ -1,8 +1,11 @@
 import { type ClienteRest, consultaDoFiltro, rota } from '@lerolero/rest'
 import type {
   Cliente,
+  ComplianceDoCliente,
+  EdicaoDoCliente,
   FiltroDeClientes,
   NovoCliente,
+  NovoCompliance,
   Pagina,
   ReferenciaDoCliente,
   RespostaDaApi,
@@ -22,6 +25,39 @@ export interface Clientes {
 
   /** O cliente pelo `cli_...` ou pelo id externo, com números, checklist, limite e o mês corrente. */
   obter(cliente: ReferenciaDoCliente): Promise<RespostaDaApi<Cliente>>
+
+  /**
+   * Muda o cadastro do cliente ou liga os tiques azuis pelo painel. Só os campos enviados mudam.
+   *
+   * @example
+   * await lero.clientes.editar('clinica-sorriso', { mostrarLeituraAoContato: true })
+   */
+  editar(cliente: ReferenciaDoCliente, edicao: EdicaoDoCliente): Promise<RespostaDaApi<Cliente>>
+
+  /**
+   * Como o cliente trata a saída do contato: bloquear tudo ou só marketing, os textos de confirmação e as palavras de
+   * saída e de volta que valem para ele, com a principal de cada uma.
+   */
+  compliance(cliente: ReferenciaDoCliente): Promise<RespostaDaApi<ComplianceDoCliente>>
+
+  /**
+   * Grava a saída do cliente. Lista vazia, palavra repetida ou nas duas listas e palavra principal fora da lista voltam
+   * com `EXV-0001` (422) e o `field` do campo.
+   *
+   * @example
+   * await lero.clientes.salvarCompliance('clinica-sorriso', {
+   *   saidaBloqueiaSoMarketing: false,
+   *   modoDasPalavras: 'personalizado',
+   *   palavrasDeSaida: ['#sair'],
+   *   palavrasDeVolta: ['#voltar'],
+   *   palavraPrincipalDeSaida: '#sair',
+   *   palavraPrincipalDeVolta: '#voltar',
+   * })
+   */
+  salvarCompliance(
+    cliente: ReferenciaDoCliente,
+    compliance: NovoCompliance,
+  ): Promise<RespostaDaApi<ComplianceDoCliente>>
 }
 
 /** Os filtros que o `GET /v1/clientes` aceita; qualquer outro campo do objeto fica fora da query. */
@@ -32,5 +68,8 @@ export function criarClientes(rest: ClienteRest): Clientes {
     criar: (cliente) => rest.post('/clientes', cliente),
     listar: (filtro = {}) => rest.get('/clientes', { consulta: consultaDoFiltro(filtro, CHAVES_DO_FILTRO) }),
     obter: (cliente) => rest.get(rota`/clientes/${cliente}`),
+    editar: (cliente, edicao) => rest.patch(rota`/clientes/${cliente}`, edicao),
+    compliance: (cliente) => rest.get(rota`/clientes/${cliente}/compliance`),
+    salvarCompliance: (cliente, compliance) => rest.put(rota`/clientes/${cliente}/compliance`, compliance),
   }
 }

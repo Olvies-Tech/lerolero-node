@@ -1,5 +1,13 @@
 import { type ClienteRest, rota } from '@lerolero/rest'
-import type { Envio, IdDaMensagem, Mensagem, MensagemEnfileirada, RespostaDaApi } from '@lerolero/types/v1'
+import type {
+  Envio,
+  IdDaMensagem,
+  Mensagem,
+  MensagemEnfileirada,
+  MensagemLida,
+  PedidoDeLeitura,
+  RespostaDaApi,
+} from '@lerolero/types/v1'
 
 export interface OpcoesDoEnvio {
   /**
@@ -31,6 +39,15 @@ export interface Mensagens {
    * fila a API devolve `EXM-0011`. Cancelar de novo devolve a mesma mensagem.
    */
   cancelar(id: IdDaMensagem): Promise<RespostaDaApi<Mensagem>>
+
+  /**
+   * Marca como lida uma mensagem que o contato mandou: ele vê os tiques azuis. Com `digitando`, vê também "digitando..."
+   * até a sua resposta. Mensagem enviada volta `EXM-0013`; antiga demais (mais de 30 dias), `EXM-0014`. Repetir é seguro.
+   *
+   * @example
+   * await lero.mensagens.marcarComoLida(evento.data.id, { digitando: true })
+   */
+  marcarComoLida(id: IdDaMensagem, pedido?: PedidoDeLeitura): Promise<RespostaDaApi<MensagemLida>>
 }
 
 export function criarMensagens(rest: ClienteRest): Mensagens {
@@ -39,6 +56,7 @@ export function criarMensagens(rest: ClienteRest): Mensagens {
       rest.post('/messages', envio, { idempotencia: chaveInformada(opcoes.chaveDeIdempotencia) }),
     obter: (id) => rest.get(rota`/messages/${id}`),
     cancelar: (id) => rest.delete(rota`/messages/${id}`),
+    marcarComoLida: (id, pedido = {}) => rest.post(rota`/messages/${id}/lida`, pedido),
   }
 }
 

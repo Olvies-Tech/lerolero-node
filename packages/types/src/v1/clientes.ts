@@ -1,4 +1,4 @@
-import type { CodigoDoAmbiente, DataHora, FiltroDePagina, IdDoCliente } from './comum.js'
+import type { ClienteResumido, CodigoDoAmbiente, DataHora, FiltroDePagina, IdDoCliente } from './comum.js'
 
 export type StatusDoCliente = 'ativo' | 'pausado' | 'suspenso'
 
@@ -145,4 +145,56 @@ export interface Cliente {
   limite: Limite | null
   mes: MesDoCliente | null
   atividade: AtividadeDoCliente[] | null
+  /** Ligado, abrir a conversa no painel mostra ao contato os tiques azuis. Nasce `false`. */
+  mostrarLeituraAoContato: boolean
+}
+
+/** O que muda no cliente: só os campos enviados; texto vazio limpa o id externo, o telefone ou o site. */
+export interface EdicaoDoCliente {
+  nome?: string
+  idExterno?: string
+  telefone?: string
+  site?: string
+  /** Liga ou desliga os tiques azuis quando alguém do time abre a conversa no painel. */
+  mostrarLeituraAoContato?: boolean
+}
+
+/** `padrao`: as palavras do LeroLero (sair e voltar como principais). `personalizado`: só a lista do cliente vale. */
+export type ModoDasPalavras = 'padrao' | 'personalizado'
+
+/** Como o cliente trata a saída do contato (`GET /v1/clientes/{cliente}/compliance`). */
+export interface ComplianceDoCliente {
+  cliente: ClienteResumido
+  /** Falso: a saída bloqueia todo envio. Verdadeiro: só marketing. */
+  saidaBloqueiaSoMarketing: boolean
+  /** O texto que vale ao sair: o do cliente ou o padrão, que cita a palavra principal de volta. */
+  textoConfirmacaoSaida: string
+  textoConfirmacaoVolta: string
+  textoSaidaPadrao: boolean
+  textoVoltaPadrao: boolean
+  /** As palavras que valem agora, normalizadas (sem acento, minúsculas, com o `#` colado). */
+  palavrasDeSaida: string[]
+  palavrasDeVolta: string[]
+  modoDasPalavras: ModoDasPalavras
+  palavraPrincipalDeSaida: string
+  palavraPrincipalDeVolta: string
+}
+
+/**
+ * O que gravar no compliance do cliente. Sem `modoDasPalavras`, as palavras ficam como estão; `personalizado` sem as
+ * listas começa com a cópia do padrão (ou mantém a gravada); `padrao` descarta a lista personalizada.
+ */
+export interface NovoCompliance {
+  saidaBloqueiaSoMarketing: boolean
+  /** Até 500 caracteres. Vazio ou nulo usa o padrão. */
+  textoConfirmacaoSaida?: string | null
+  textoConfirmacaoVolta?: string | null
+  modoDasPalavras?: ModoDasPalavras
+  /** 1 a 30 palavras, sem repetir e sem a mesma palavra nas duas listas. */
+  palavrasDeSaida?: string[]
+  palavrasDeVolta?: string[]
+  /** Tem de estar na lista de saída. */
+  palavraPrincipalDeSaida?: string
+  /** Tem de estar na lista de volta. */
+  palavraPrincipalDeVolta?: string
 }

@@ -184,6 +184,23 @@ if (midia.sucesso) {
 
 O mesmo arquivo enviado de novo devolve a mesma mídia: dá para subir em todo envio sem acumular cópias.
 
+Para baixar um arquivo, o que você subiu ou o que o contato mandou (o `midiaId` do `message.received`):
+
+```ts
+import { writeFile } from 'node:fs/promises'
+import { LeroLero } from '@lerolero/sdk'
+
+const lero = LeroLero()
+
+const arquivo = await lero.midias.baixar('med_n2puafxsookj5fziq7qr5c46')
+if (arquivo.sucesso) {
+  await writeFile(arquivo.dados.nome ?? 'arquivo', arquivo.dados.conteudo)
+  console.log(arquivo.dados.tipo, arquivo.dados.tamanho)
+}
+```
+
+Vem os bytes, o tipo do conteúdo e o nome. Mídia de outra conta, ou de um cliente fora do escopo da chave, volta 404 (`EXM-0007`), como nos outros métodos, sem lançar.
+
 </details>
 
 <details>
@@ -256,6 +273,62 @@ await lero.mensagens.enviar(
 </details>
 
 <details>
+<summary><b>Robô: marcar como lida, mostrar digitando e responder</b></summary>
+
+<br>
+
+Chegou o `message.received`: marque como lida com `digitando` (o contato vê os tiques azuis e "digitando...") e
+responda. O "digitando..." some quando a resposta chega ou depois de 25 segundos. Mensagem enviada volta `EXM-0013`.
+
+```ts
+import { LeroLero } from '@lerolero/sdk'
+
+const lero = LeroLero()
+const recebida = { id: 'msg_4kd8s2m9x7q3w5e1r6t2y8u4', telefone: '+5511993185520' } as const
+
+await lero.mensagens.marcarComoLida(recebida.id, { digitando: true })
+
+await lero.mensagens.enviar({ to: recebida.telefone, texto: 'Abrimos sábado das 8h às 12h.' })
+
+// Dentro da mesma janela, um cartão que o contato salva na agenda:
+await lero.mensagens.enviar({
+  to: recebida.telefone,
+  contato: { nome: 'Recepção Clínica Sorriso', telefones: [{ numero: '+5511984213307', tipo: 'trabalho' }] },
+})
+
+// Para quem atende pelo painel: abrir a conversa já mostra os tiques azuis.
+await lero.clientes.editar('clinica-sorriso', { mostrarLeituraAoContato: true })
+```
+
+</details>
+
+<details>
+<summary><b>Passar a conversa para uma pessoa da equipe e devolver</b></summary>
+
+<br>
+
+O robô não resolve: peça uma pessoa com `handoff`. Enquanto o `controle` for `humano`, não responda pela integração.
+Quando a equipe terminar, devolva com `devolver`. Número no modo Só a equipe volta `EXCV-0004`; devolver sem
+atendimento aberto volta `EXCV-0003`.
+
+```ts
+import { Erros, LeroLero, ehErro } from '@lerolero/sdk'
+
+const lero = LeroLero()
+const conversa = 'cnv_8k2m4x9q7w3e5r1t6y2u8i4o' as const
+
+await lero.conversas.handoff(conversa, { motivo: 'Cliente quer negociar o boleto vencido.' })
+
+const agora = await lero.conversas.obter(conversa)
+if (agora.sucesso && agora.dados.controle === 'humano') console.log(`com ${agora.dados.atendimento?.atendente?.nome}`)
+
+const devolvida = await lero.conversas.devolver(conversa, { motivo: 'Boleto renegociado.' })
+if (ehErro(devolvida, Erros.Conversas.JaComAutomacao)) console.log('a conversa já estava com a automação')
+```
+
+</details>
+
+<details>
 <summary><b>Opt-out: o contato pediu para sair</b></summary>
 
 <br>
@@ -269,6 +342,45 @@ await lero.optOuts.adicionar({ telefone: '+5511984213307', motivo: 'Pediu por e-
 
 // Se ele pedir para voltar pelo seu canal:
 await lero.optOuts.remover('+5511984213307')
+```
+
+O contato também sai sozinho mandando uma palavra de saída. Quando SAIR pode aparecer nas conversas com outro sentido, troque as palavras do cliente:
+só a lista vale, com o símbolo da frente (com `#sair`, `@sair` e `sair` não tiram da lista; `#SAIR!` tira), e a palavra principal aparece nos textos automáticos ("Se mudar de ideia, responda #VOLTAR.").
+
+```ts
+import { LeroLero } from '@lerolero/sdk'
+
+const lero = LeroLero()
+
+await lero.clientes.salvarCompliance('clinica-sorriso', {
+  saidaBloqueiaSoMarketing: false,
+  modoDasPalavras: 'personalizado',
+  palavrasDeSaida: ['#sair'],
+  palavrasDeVolta: ['#voltar'],
+  palavraPrincipalDeSaida: '#sair',
+  palavraPrincipalDeVolta: '#voltar',
+})
+```
+
+Para tirar uma palavra do padrão que o cliente usa para outra função (por exemplo `cancelar`, para cancelar uma
+consulta), parta da lista atual e tire só ela. Daí em diante "cancelar" chega como `message.received` e o contato
+continua recebendo.
+
+```ts
+import { LeroLero } from '@lerolero/sdk'
+
+const lero = LeroLero()
+
+const atual = await lero.clientes.compliance('clinica-sorriso')
+if (atual.sucesso) {
+  await lero.clientes.salvarCompliance('clinica-sorriso', {
+    saidaBloqueiaSoMarketing: atual.dados.saidaBloqueiaSoMarketing,
+    textoConfirmacaoSaida: atual.dados.textoSaidaPadrao ? null : atual.dados.textoConfirmacaoSaida,
+    textoConfirmacaoVolta: atual.dados.textoVoltaPadrao ? null : atual.dados.textoConfirmacaoVolta,
+    modoDasPalavras: 'personalizado',
+    palavrasDeSaida: atual.dados.palavrasDeSaida.filter((p) => p !== 'cancelar'),
+  })
+}
 ```
 
 </details>
@@ -326,7 +438,7 @@ app.post('/webhooks/lero', express.raw({ type: 'application/json' }), (req, res)
       atualizarStatus(evento.mensagem.id, evento.mensagem.status)
       break
     case 'message.button_reply':
-      registrarResposta(evento.mensagemOriginal.metadata, evento.resposta.payload)
+      registrarResposta(evento.mensagemOriginal?.metadata ?? null, evento.resposta.payload)
       break
     case 'contact.opted_out':
       tirarDaLista(evento.contato.telefone)
@@ -357,7 +469,7 @@ export async function POST(requisicao: Request) {
 
   const evento = verificacao.dados
   if (evento.evento === 'message.button_reply') {
-    registrarResposta(evento.mensagemOriginal.metadata, evento.resposta.payload)
+    registrarResposta(evento.mensagemOriginal?.metadata ?? null, evento.resposta.payload)
   }
   return new Response(null, { status: 200 })
 }
@@ -451,9 +563,29 @@ if (ehErro(resultado, Erros.Mensagens.JanelaFechada)) {
 | `configuracao`   | O SDK recusou antes de chamar a API: chave fora do formato, `urlBase` sem https, id vazio, `.` ou `..`, opção inválida. |
 | `resposta_grande` | A resposta passou de `limiteDaRespostaBytes` (padrão 10 MB) e não foi lida.            |
 
-`ehDaFamilia(resultado, 'EXMT')` reconhece uma família inteira (aqui, os erros que vêm da Meta). Os 81 códigos, com o
+`ehDaFamilia(resultado, 'EXMT')` reconhece uma família inteira (aqui, os erros que vêm da Meta). Os 90 códigos, com o
 significado e o que fazer, estão em [lerolero.tech/docs/referencia/erros](https://lerolero.tech/docs/referencia/erros)
 e no `CATALOGO_DE_ERROS` do SDK.
+
+### Manutenção programada
+
+Numa manutenção que tira a API do ar, toda rota responde `503` com o código `EXP-0001` e o cabeçalho `Retry-After` (os
+segundos até a previsão de volta). Não é falha do seu código. Se o `Retry-After` couber no teto da espera
+(`esperaMaximaMs`, 30 segundos por padrão), o SDK espera e repete sozinho quando é seguro; se não couber, devolve o erro
+na hora, com a previsão em `erro.manutencao`, para você agendar a nova tentativa em vez de segurar quem chamou. As
+mensagens dos seus contatos ficam guardadas na Meta e chegam quando a API voltar. Acompanhe em
+[lerolero.tech/status](https://lerolero.tech/status).
+
+```ts
+import { LeroLero } from '@lerolero/sdk'
+
+const lero = LeroLero()
+const resultado = await lero.mensagens.enviar({ to: '+5511993185520', template: 'pedido_saiu' })
+
+if (!resultado.sucesso && resultado.erro.categoria === 'indisponivel' && resultado.erro.manutencao) {
+  console.log(`Em manutenção até ${resultado.erro.manutencao.ate ?? 'em breve'}: ${resultado.erro.manutencao.texto ?? ''}`)
+}
+```
 
 ## Retentativa e idempotência
 
@@ -494,15 +626,15 @@ você.
 
 ## O que a v1 cobre
 
-| Recurso          | Métodos                                   | Rotas                  |
-| ---------------- | ----------------------------------------- | ---------------------- |
-| `lero.mensagens` | `enviar`, `obter`, `cancelar`             | `/v1/messages`         |
-| `lero.midias`    | `subir`, `obter`                          | `/v1/media`            |
-| `lero.templates` | `criar`, `listar`, `obter`                | `/v1/templates`        |
-| `lero.conversas` | `janela`                                  | `/v1/conversas/janela` |
-| `lero.optOuts`   | `adicionar`, `remover`                    | `/v1/opt-outs`         |
-| `lero.clientes`  | `criar`, `listar`, `obter`                | `/v1/clientes`         |
-| `lero.webhooks`  | `criar`, `listar`, `remover`, `verificar` | `/v1/webhooks`         |
+| Recurso          | Métodos                                                                | Rotas            |
+| ---------------- | ---------------------------------------------------------------------- | ---------------- |
+| `lero.mensagens` | `enviar`, `obter`, `cancelar`, `marcarComoLida`                        | `/v1/messages`   |
+| `lero.midias`    | `subir`, `obter`, `baixar`                                             | `/v1/media`      |
+| `lero.templates` | `criar`, `listar`, `obter`, `adicionarClientes`                        | `/v1/templates`  |
+| `lero.conversas` | `janela`, `obter`, `handoff`, `devolver`                               | `/v1/conversas`  |
+| `lero.optOuts`   | `adicionar`, `remover`                                                 | `/v1/opt-outs`   |
+| `lero.clientes`  | `criar`, `listar`, `obter`, `editar`, `compliance`, `salvarCompliance` | `/v1/clientes`   |
+| `lero.webhooks`  | `criar`, `listar`, `remover`, `verificar`                              | `/v1/webhooks`   |
 
 Qualquer outra rota da API, com a mesma chave, retentativa e resultado sem exceção, pelo `lero.rest`:
 

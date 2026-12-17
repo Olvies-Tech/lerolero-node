@@ -170,3 +170,11 @@ export interface TemplateDetalhado {
   /** Quando o template é cópia de um modelo da revenda. */
   modelo: unknown
 }
+
+/** Os clientes da revenda que passam a ter o template (`POST /v1/templates/{id}/clientes`). */
+export interface AdicaoDeClientesAoTemplate {
+  /** Id, `cli_` ou id externo de cada cliente. */
+  clientes: readonly ReferenciaDoCliente[]
+  /** Clientes cadastrados depois entram sozinhos no modelo. Sem o campo, fica como o modelo já está. */
+  incluirNovos?: boolean
+}
