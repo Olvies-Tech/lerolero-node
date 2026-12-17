@@ -1,6 +1,6 @@
 {
   "name": "@lerolero/types",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Tipos da API do LeroLero (mensagens, templates, mídias, clientes, webhooks e eventos), por versão da API.",
   "license": "Apache-2.0",
   "author": "OliveS Tech",

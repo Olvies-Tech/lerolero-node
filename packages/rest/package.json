@@ -1,6 +1,6 @@
 {
   "name": "@lerolero/rest",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Cliente HTTP da API do LeroLero: chave no cabeçalho, tempo limite, retentativa com espera crescente, idempotência e resultado sem exceção.",
   "license": "Apache-2.0",
   "author": "OliveS Tech",

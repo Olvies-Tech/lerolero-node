@@ -1,6 +1,6 @@
 {
   "name": "@lerolero/sdk",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "SDK oficial do LeroLero para Node.js e TypeScript: envio de mensagens no WhatsApp, templates, mídias, clientes e verificação de webhook.",
   "license": "Apache-2.0",
   "author": "OliveS Tech",

@@ -268,6 +268,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         put?: never;
@@ -532,6 +569,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         delete?: never;
@@ -769,6 +843,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         put?: never;
@@ -776,7 +887,23 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Muda nome, id externo, telefone ou site. O que não vier fica; texto vazio limpa. */
+        /**
+         * Muda nome, id externo, telefone, site ou o aviso de leitura do cliente. O que não vier fica; texto vazio limpa.
+         * @description Mande só o que muda: campo ausente ou nulo fica como está, e texto vazio limpa o telefone ou o site. O id externo
+         *     é o código do cliente no seu sistema e é único na conta: repetido dá 409. Nome vazio ou campo acima do tamanho
+         *     máximo dá 422 com o campo em field. Cliente inexistente ou fora do escopo da chave dá 404.
+         *
+         *     mostrarLeituraAoContato (nasce desligado): ligado, quando alguém abre a conversa desse cliente no painel, o
+         *     contato vê os tiques azuis nas mensagens que mandou. Desligado, ler no painel não avisa o contato. Não afeta a
+         *     rota POST /v1/messages/{id}/lida, que marca como lida sempre que você chama (é o caminho do robô).
+         *
+         *     Exemplo:
+         *
+         *         curl -X PATCH https://api.lerolero.tech/v1/clientes/cli_7h2k9m4p1q8w3e5r6t0y2u4i \
+         *           -H "Authorization: Bearer lero_test_..." \
+         *           -H "Content-Type: application/json" \
+         *           -d '{ "telefone": "+5511999990000", "mostrarLeituraAoContato": true }'
+         */
         patch: {
             parameters: {
                 query?: never;
@@ -1036,6 +1163,43 @@ export interface paths {
                         "text/plain": components["schemas"]["ObjectResponseApi"];
                         "application/json": components["schemas"]["ObjectResponseApi"];
                         "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
                     };
                 };
             };
@@ -1304,6 +1468,43 @@ export interface paths {
                         "text/plain": components["schemas"]["ObjectResponseApi"];
                         "application/json": components["schemas"]["ObjectResponseApi"];
                         "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
                     };
                 };
             };
@@ -1578,6 +1779,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         delete?: never;
@@ -1814,6 +2052,43 @@ export interface paths {
                         "text/plain": components["schemas"]["ObjectResponseApi"];
                         "application/json": components["schemas"]["ObjectResponseApi"];
                         "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
                     };
                 };
             };
@@ -2079,6 +2354,632 @@ export interface paths {
                         "text/plain": components["schemas"]["ObjectResponseApi"];
                         "application/json": components["schemas"]["ObjectResponseApi"];
                         "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/clientes/{cliente}/compliance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * O compliance do cliente (PBI 305): se a saída bloqueia tudo ou só marketing, os textos de confirmação valendo e as
+         *     palavras de saída e de volta que valem para ele (modo padrao, a lista do LeroLero, ou personalizado, a do
+         *     cliente) com a palavra principal de cada uma, a citada nos textos automáticos.
+         * @description Compliance é o que o LeroLero faz sozinho quando o contato pede para sair ou voltar. O contato manda uma
+         *     palavra de saída (ou toca no botão Parar de receber): o LeroLero responde com a confirmação de saída e deixa de
+         *     entregar a ele as mensagens desse cliente (todas, ou só as de marketing com saidaBloqueiaSoMarketing true). Com
+         *     uma palavra de volta, ele volta a receber e ganha a confirmação de volta.
+         *
+         *     Só conta a mensagem inteira igual a uma palavra da lista, sem diferença de maiúscula, acento ou pontuação no fim:
+         *     "Sair!" vale, "quero sair da lista" não (chega normalmente). No modo padrao valem as palavras do LeroLero (sair,
+         *     parar, pare, cancelar, remover, stop e outras; voltar, start, quero receber e outras), com ou sem um símbolo na
+         *     frente (#sair, @sair, /sair e !sair também saem). No modo personalizado valem só as palavras do cliente, do jeito
+         *     que foram cadastradas: #sair não aceita sair nem @sair.
+         *
+         *     A palavra principal de cada lista (sair e voltar no padrao) é a que os textos automáticos citam, como em "para
+         *     voltar a receber, mande voltar". Os textos de confirmação vêm sempre preenchidos com o que vale; textoSaidaPadrao
+         *     e textoVoltaPadrao dizem se é o texto padrão do LeroLero. Cliente inexistente ou fora do escopo da chave dá 404.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Id do cliente (cli_, id externo ou GUID). */
+                    cliente: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ComplianceResponseResponseApi"];
+                        "application/json": components["schemas"]["ComplianceResponseResponseApi"];
+                        "text/json": components["schemas"]["ComplianceResponseResponseApi"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Bad Gateway */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        /**
+         * Grava o compliance do cliente. saidaBloqueiaSoMarketing é obrigatório; texto vazio volta para o padrão. Sem
+         *     modoDasPalavras, as palavras ficam como estão. personalizado sem as listas começa com a cópia do padrão (ou mantém
+         *     a lista gravada); as listas não podem ficar vazias, nem ter palavra repetida ou nas duas, e a palavra principal tem
+         *     de estar na sua lista. padrao descarta a lista personalizada. O botão Parar de receber vale em qualquer modo.
+         * @description O corpo substitui a configuração inteira, menos as palavras: saidaBloqueiaSoMarketing é obrigatório (false
+         *     bloqueia tudo para quem saiu; true bloqueia só marketing e deixa passar utilidade e autenticação). Os textos de
+         *     confirmação têm até 500 caracteres; nulo ou vazio volta para o texto padrão.
+         *
+         *     modoDasPalavras: padrao usa as palavras do LeroLero e aceita um símbolo na frente (# @ / !); personalizado usa só
+         *     as listas palavrasDeSaida e palavrasDeVolta, cada palavra valendo exatamente como foi escrita, símbolo incluído.
+         *     Ao passar para personalizado sem mandar as listas, elas começam com a cópia das palavras do padrão (ou ficam as
+         *     já gravadas). palavraPrincipalDeSaida e palavraPrincipalDeVolta são as citadas nos textos automáticos e têm de
+         *     estar na lista delas. Voltar para padrao descarta as listas personalizadas.
+         *
+         *     422 com o campo em field quando: o modo não é padrao nem personalizado; uma lista fica vazia, passa de 30
+         *     palavras, tem palavra com mais de 60 caracteres, palavra só com símbolo ou repetida; a mesma palavra está nas duas
+         *     listas; ou a palavra principal não está na sua lista. Nada é gravado nesses casos. 404 para cliente inexistente
+         *     ou fora do escopo da chave. Vale na próxima mensagem que o contato mandar.
+         *
+         *     Exemplo:
+         *
+         *         curl -X PUT https://api.lerolero.tech/v1/clientes/cli_7h2k9m4p1q8w3e5r6t0y2u4i/compliance \
+         *           -H "Authorization: Bearer lero_test_..." \
+         *           -H "Content-Type: application/json" \
+         *           -d '{ "saidaBloqueiaSoMarketing": true, "modoDasPalavras": "personalizado",
+         *                 "palavrasDeSaida": ["#sair", "#parar"], "palavrasDeVolta": ["#voltar"],
+         *                 "palavraPrincipalDeSaida": "#sair", "palavraPrincipalDeVolta": "#voltar" }'
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Id do cliente (cli_, id externo ou GUID). */
+                    cliente: string;
+                };
+                cookie?: never;
+            };
+            /** @description As opções. */
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SalvarComplianceRequest"];
+                    "text/json": components["schemas"]["SalvarComplianceRequest"];
+                    "application/*+json": components["schemas"]["SalvarComplianceRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ComplianceResponseResponseApi"];
+                        "application/json": components["schemas"]["ComplianceResponseResponseApi"];
+                        "text/json": components["schemas"]["ComplianceResponseResponseApi"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Bad Gateway */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
                     };
                 };
             };
@@ -2360,6 +3261,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         put?: never;
@@ -2635,6 +3573,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         put?: never;
@@ -2878,6 +3853,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         put?: never;
@@ -3112,6 +4124,43 @@ export interface paths {
                         "text/plain": components["schemas"]["ObjectResponseApi"];
                         "application/json": components["schemas"]["ObjectResponseApi"];
                         "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
                     };
                 };
             };
@@ -3399,6 +4448,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         post?: never;
@@ -3627,6 +4713,43 @@ export interface paths {
                         "text/plain": components["schemas"]["ObjectResponseApi"];
                         "application/json": components["schemas"]["ObjectResponseApi"];
                         "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
                     };
                 };
             };
@@ -3918,6 +5041,921 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/conversas/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consulta a conversa: a janela, quem responde agora (controle) e o atendimento aberto.
+         * @description controle é automacao (a sua integração responde) ou humano (uma pessoa da equipe assumiu: não responda). O
+         *     atendimento vem nulo quando não há nenhum aberto; aberto, traz o estado (aguardando_humano ou em_atendimento), o
+         *     atendente com id e nome, quando abriu e quando foi assumido. O id da conversa (cnv_...) vem no message.received e na
+         *     consulta da janela. Conversa de outro cliente ou fora do escopo da chave responde 404 EXCV-0001.
+         *
+         *     Exemplo:
+         *
+         *         curl https://api.lerolero.tech/v1/conversas/cnv_8k2m4x9q7w3e5r1t6y2u8i4o \
+         *           -H "Authorization: Bearer lero_test_..."
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Id da conversa (cnv_...). */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ConversaResponseResponseApi"];
+                        "application/json": components["schemas"]["ConversaResponseResponseApi"];
+                        "text/json": components["schemas"]["ConversaResponseResponseApi"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Bad Gateway */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/conversas/{id}/handoff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pede uma pessoa da equipe para a conversa (handoff).
+         * @description Abre o atendimento em aguardando_humano: a conversa aparece em Aguardando no painel e os atendentes são avisados.
+         *     Já tem um aberto: responde 200 com o mesmo atendimento, sem abrir outro. O motivo (opcional, até 500 caracteres)
+         *     aparece para o atendente. O controle continua automacao até alguém assumir; depois, o message.received chega com
+         *     controle humano e o evento conversation.assigned avisa. Número no modo Só a equipe não tem passagem: 409 EXCV-0004.
+         *     O envio pela API não muda: nada é recusado por causa do atendimento.
+         *
+         *     Exemplo:
+         *
+         *         curl -X POST https://api.lerolero.tech/v1/conversas/cnv_8k2m4x9q7w3e5r1t6y2u8i4o/handoff \
+         *           -H "Authorization: Bearer lero_test_..." \
+         *           -H "Content-Type: application/json" \
+         *           -d '{ "motivo": "Cliente quer negociar o boleto vencido." }'
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Id da conversa (cnv_...). */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            /** @description Motivo opcional. */
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["MotivoDaPassagemRequest"];
+                    "text/json": components["schemas"]["MotivoDaPassagemRequest"];
+                    "application/*+json": components["schemas"]["MotivoDaPassagemRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ConversaResponseResponseApi"];
+                        "application/json": components["schemas"]["ConversaResponseResponseApi"];
+                        "text/json": components["schemas"]["ConversaResponseResponseApi"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Bad Gateway */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/conversas/{id}/devolver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Devolve a conversa para a automação.
+         * @description Encerra o atendimento aberto com o motivo devolvido_pela_integracao e o controle volta para automacao. Sai o evento
+         *     conversation.handoff_ended. Sem atendimento aberto: 409 EXCV-0003. Número no modo Só a equipe: 409 EXCV-0004.
+         *
+         *     Exemplo:
+         *
+         *         curl -X POST https://api.lerolero.tech/v1/conversas/cnv_8k2m4x9q7w3e5r1t6y2u8i4o/devolver \
+         *           -H "Authorization: Bearer lero_test_..." \
+         *           -H "Content-Type: application/json" \
+         *           -d '{ "motivo": "Boleto renegociado." }'
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Id da conversa (cnv_...). */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            /** @description Motivo opcional. */
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["MotivoDaPassagemRequest"];
+                    "text/json": components["schemas"]["MotivoDaPassagemRequest"];
+                    "application/*+json": components["schemas"]["MotivoDaPassagemRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ConversaResponseResponseApi"];
+                        "application/json": components["schemas"]["ConversaResponseResponseApi"];
+                        "text/json": components["schemas"]["ConversaResponseResponseApi"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Bad Gateway */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         delete?: never;
@@ -4192,6 +6230,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         put?: never;
@@ -4431,6 +6506,43 @@ export interface paths {
                         "text/plain": components["schemas"]["ObjectResponseApi"];
                         "application/json": components["schemas"]["ObjectResponseApi"];
                         "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
                     };
                 };
             };
@@ -4741,6 +6853,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         delete?: never;
@@ -4985,6 +7134,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         put?: never;
@@ -5213,6 +7399,43 @@ export interface paths {
                         "text/plain": components["schemas"]["ObjectResponseApi"];
                         "application/json": components["schemas"]["ObjectResponseApi"];
                         "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
                     };
                 };
             };
@@ -5475,6 +7698,43 @@ export interface paths {
                         "text/plain": components["schemas"]["ObjectResponseApi"];
                         "application/json": components["schemas"]["ObjectResponseApi"];
                         "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
                     };
                 };
             };
@@ -5770,6 +8030,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         delete?: never;
@@ -5785,7 +8082,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Consulta a mídia pelo id (med_...): tipo, nome, tamanho e SHA-256. */
+        /**
+         * Consulta a mídia pelo id (med_...): tipo, nome, tamanho e SHA-256.
+         * @description Basta a permissão mensagens.ver ou mensagens.enviar. Mídia recebida de um cliente fora do escopo da chave: 404
+         *     (EXM-0007), como mídia de outra conta.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -6005,6 +8306,43 @@ export interface paths {
                         "text/plain": components["schemas"]["ObjectResponseApi"];
                         "application/json": components["schemas"]["ObjectResponseApi"];
                         "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
                     };
                 };
             };
@@ -6233,8 +8571,332 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/media/{id}/arquivo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Baixa o arquivo da mídia: a que o contato mandou (o midiaId do message.received) ou a que a conta subiu.
+         * @description Devolve o binário com o Content-Type e o nome do arquivo (Content-Disposition). Basta a permissão mensagens.ver
+         *     ou mensagens.enviar. Mídia de outra conta, de cliente fora do escopo da chave ou com o arquivo já apagado pela
+         *     retenção: 404 (EXM-0007).
+         *
+         *     Exemplo:
+         *
+         *         curl https://api.lerolero.tech/v1/media/med_.../arquivo \
+         *           -H "Authorization: Bearer lero_test_..." \
+         *           -o arquivo-recebido
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Id da mídia (med_...). */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": string;
+                        "application/json": string;
+                        "text/json": string;
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Bad Gateway */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -6251,6 +8913,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    Ambiente?: components["schemas"]["Ambiente"];
                     Pagina?: number;
                     Limite?: number;
                 };
@@ -6502,6 +9165,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         put?: never;
@@ -6742,6 +9442,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         /** Altera o modelo: o conteúdo novo vira a versão seguinte. Cada cliente que segue o modelo ganha uma cópia nova
@@ -6974,6 +9711,43 @@ export interface paths {
                         "text/plain": components["schemas"]["ObjectResponseApi"];
                         "application/json": components["schemas"]["ObjectResponseApi"];
                         "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
                     };
                 };
             };
@@ -7217,6 +9991,43 @@ export interface paths {
                         "text/plain": components["schemas"]["ObjectResponseApi"];
                         "application/json": components["schemas"]["ObjectResponseApi"];
                         "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
                     };
                 };
             };
@@ -7503,6 +10314,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         post?: never;
@@ -7728,6 +10576,43 @@ export interface paths {
                         "text/plain": components["schemas"]["ObjectResponseApi"];
                         "application/json": components["schemas"]["ObjectResponseApi"];
                         "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
                     };
                 };
             };
@@ -8004,6 +10889,43 @@ export interface paths {
                         "text/plain": components["schemas"]["ObjectResponseApi"];
                         "application/json": components["schemas"]["ObjectResponseApi"];
                         "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
                     };
                 };
             };
@@ -8285,6 +11207,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         post?: never;
@@ -8534,6 +11493,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         delete?: never;
@@ -8779,6 +11775,43 @@ export interface paths {
                         "text/plain": components["schemas"]["ObjectResponseApi"];
                         "application/json": components["schemas"]["ObjectResponseApi"];
                         "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
                     };
                 };
             };
@@ -9052,6 +12085,43 @@ export interface paths {
                         "text/plain": components["schemas"]["ObjectResponseApi"];
                         "application/json": components["schemas"]["ObjectResponseApi"];
                         "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
                     };
                 };
             };
@@ -9328,6 +12398,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         delete?: never;
@@ -9575,6 +12682,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         options?: never;
@@ -9598,6 +12742,7 @@ export interface paths {
                     Status?: string;
                     Categoria?: string;
                     Nome?: string;
+                    Ambiente?: components["schemas"]["Ambiente"];
                     Pagina?: number;
                     Limite?: number;
                 };
@@ -9847,6 +12992,43 @@ export interface paths {
                         "text/plain": components["schemas"]["ObjectResponseApi"];
                         "application/json": components["schemas"]["ObjectResponseApi"];
                         "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
                     };
                 };
             };
@@ -10119,6 +13301,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         delete?: never;
@@ -10357,6 +13576,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         /** Troca o conteúdo de um rascunho (nome, categoria, idioma, cabeçalho, corpo, rodapé, botões, exemplos). Só rascunho
@@ -10589,6 +13845,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         post?: never;
@@ -10812,6 +14105,43 @@ export interface paths {
                         "text/plain": components["schemas"]["ObjectResponseApi"];
                         "application/json": components["schemas"]["ObjectResponseApi"];
                         "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
                     };
                 };
             };
@@ -11053,6 +14383,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         trace?: never;
@@ -11284,6 +14651,43 @@ export interface paths {
                         "text/plain": components["schemas"]["ObjectResponseApi"];
                         "application/json": components["schemas"]["ObjectResponseApi"];
                         "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
                     };
                 };
             };
@@ -11567,6 +14971,332 @@ export interface paths {
                         "text/plain": components["schemas"]["ObjectResponseApi"];
                         "application/json": components["schemas"]["ObjectResponseApi"];
                         "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/templates/{id}/clientes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Leva o template a mais clientes da revenda (id, cli_ ou id externo). Template de um cliente só vira modelo da conta
+         *     (mdl_) com o mesmo nome e conteúdo: a cópia que o cliente já tem entra no modelo como está, sem ir de novo para a
+         *     Meta, e o nome na integração não muda. Cada cliente novo recebe a cópia no ambiente do template: simulado continua
+         *     simulado (aprovação simulada); o da Meta vai para a Meta em cada cliente, ou fica aguardando_numero sem WABA.
+         *     Template que já é de modelo segue o POST /v1/modelos/{id}/clientes. Cliente que já tem template com o mesmo nome
+         *     e idioma não é adicionado e volta em recusados com EXTP-0007; se nenhum puder receber, nada muda e o erro diz qual
+         *     cliente e por quê. Conta direta devolve 403 EXA-0005. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Id do template (tpl_...). */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            /** @description Os clientes e, opcionalmente, incluirNovos. */
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["AdicionarClientesAoTemplateRequest"];
+                    "text/json": components["schemas"]["AdicionarClientesAoTemplateRequest"];
+                    "application/*+json": components["schemas"]["AdicionarClientesAoTemplateRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TemplatesCriadosResponseResponseApi"];
+                        "application/json": components["schemas"]["TemplatesCriadosResponseResponseApi"];
+                        "text/json": components["schemas"]["TemplatesCriadosResponseResponseApi"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "application/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                        "text/json": {
+                            /** @example EXM-0002 */
+                            code: string;
+                            description: string;
+                            /**
+                             * Format: int32
+                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             */
+                            type: number;
+                            /** @description Campo que causou o erro, quando o erro é de um campo */
+                            field?: string | null;
+                        }[];
+                    };
+                };
+                /** @description Bad Gateway */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ObjectResponseApi"];
+                        "application/json": components["schemas"]["ObjectResponseApi"];
+                        "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
                     };
                 };
             };
@@ -11853,6 +15583,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         delete?: never;
@@ -12133,6 +15900,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         delete?: never;
@@ -12411,6 +16215,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         delete?: never;
@@ -12685,6 +16526,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         put?: never;
@@ -12952,6 +16830,43 @@ export interface paths {
                         "text/plain": components["schemas"]["ObjectResponseApi"];
                         "application/json": components["schemas"]["ObjectResponseApi"];
                         "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
                     };
                 };
             };
@@ -13229,6 +17144,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         delete?: never;
@@ -13469,6 +17421,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         options?: never;
@@ -13701,6 +17690,43 @@ export interface paths {
                         "text/plain": components["schemas"]["ObjectResponseApi"];
                         "application/json": components["schemas"]["ObjectResponseApi"];
                         "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
                     };
                 };
             };
@@ -13937,6 +17963,43 @@ export interface paths {
                         "text/plain": components["schemas"]["ObjectResponseApi"];
                         "application/json": components["schemas"]["ObjectResponseApi"];
                         "text/json": components["schemas"]["ObjectResponseApi"];
+                    };
+                };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
                     };
                 };
             };
@@ -14207,6 +18270,43 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
+                    headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
+                            /**
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
+                             */
+                            erro: string;
+                            /**
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
+                             */
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
+                    };
+                };
             };
         };
         put?: never;
@@ -14457,482 +18557,45 @@ export interface paths {
                         "text/json": components["schemas"]["ObjectResponseApi"];
                     };
                 };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/clientes/{cliente}/compliance": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** O compliance do cliente (PBI 305): se a saída bloqueia tudo ou só marketing, os textos de confirmação valendo e as
-         *     palavras de saída e de volta que valem para ele (modo padrao, a lista do LeroLero, ou personalizado, a do
-         *     cliente) com a palavra principal de cada uma, a citada nos textos automáticos. */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Id do cliente (cli_, id externo ou GUID). */
-                    cliente: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
+                /** @description Manutenção programada que bloqueia a API (EXP-0001, erro EM_MANUTENCAO). Não é falha do seu código: espere os segundos do Retry-After e tente de novo. As mensagens dos seus contatos ficam guardadas na Meta e chegam depois. Acompanhe em https://lerolero.tech/status. */
+                503: {
                     headers: {
+                        /** @description Segundos até o fim previsto da manutenção (60 quando não há previsão). */
+                        "Retry-After"?: number;
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["ComplianceResponseResponseApi"];
-                        "application/json": components["schemas"]["ComplianceResponseResponseApi"];
-                        "text/json": components["schemas"]["ComplianceResponseResponseApi"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": {
-                            /** @example EXM-0002 */
-                            code: string;
-                            description: string;
-                            /**
-                             * Format: int32
-                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
-                             */
-                            type: number;
-                            /** @description Campo que causou o erro, quando o erro é de um campo */
-                            field?: string | null;
-                        }[];
                         "application/json": {
-                            /** @example EXM-0002 */
-                            code: string;
-                            description: string;
+                            /** @description Sempre nulo. */
+                            data?: Record<string, never>;
+                            /** @description Um erro com code EXP-0001 e a description pronta para mostrar. */
+                            errors: {
+                                /** @example EXP-0001 */
+                                code: string;
+                                description: string;
+                                /**
+                                 * Format: int32
+                                 * @description 0: falha.
+                                 */
+                                type: number;
+                            }[];
                             /**
-                             * Format: int32
-                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             * @description Sempre EM_MANUTENCAO.
+                             * @example EM_MANUTENCAO
                              */
-                            type: number;
-                            /** @description Campo que causou o erro, quando o erro é de um campo */
-                            field?: string | null;
-                        }[];
-                        "text/json": {
-                            /** @example EXM-0002 */
-                            code: string;
-                            description: string;
+                            erro: string;
                             /**
-                             * Format: int32
-                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                             * Format: date-time
+                             * @description Previsão de volta, no horário de Brasília (-03:00). Nula sem previsão.
                              */
-                            type: number;
-                            /** @description Campo que causou o erro, quando o erro é de um campo */
-                            field?: string | null;
-                        }[];
-                    };
-                };
-                /** @description Unauthorized */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": {
-                            /** @example EXM-0002 */
-                            code: string;
-                            description: string;
-                            /**
-                             * Format: int32
-                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
-                             */
-                            type: number;
-                            /** @description Campo que causou o erro, quando o erro é de um campo */
-                            field?: string | null;
-                        }[];
-                        "application/json": {
-                            /** @example EXM-0002 */
-                            code: string;
-                            description: string;
-                            /**
-                             * Format: int32
-                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
-                             */
-                            type: number;
-                            /** @description Campo que causou o erro, quando o erro é de um campo */
-                            field?: string | null;
-                        }[];
-                        "text/json": {
-                            /** @example EXM-0002 */
-                            code: string;
-                            description: string;
-                            /**
-                             * Format: int32
-                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
-                             */
-                            type: number;
-                            /** @description Campo que causou o erro, quando o erro é de um campo */
-                            field?: string | null;
-                        }[];
-                    };
-                };
-                /** @description Forbidden */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ObjectResponseApi"];
-                        "application/json": components["schemas"]["ObjectResponseApi"];
-                        "text/json": components["schemas"]["ObjectResponseApi"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ObjectResponseApi"];
-                        "application/json": components["schemas"]["ObjectResponseApi"];
-                        "text/json": components["schemas"]["ObjectResponseApi"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ObjectResponseApi"];
-                        "application/json": components["schemas"]["ObjectResponseApi"];
-                        "text/json": components["schemas"]["ObjectResponseApi"];
-                    };
-                };
-                /** @description Unprocessable Content */
-                422: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ObjectResponseApi"];
-                        "application/json": components["schemas"]["ObjectResponseApi"];
-                        "text/json": components["schemas"]["ObjectResponseApi"];
-                    };
-                };
-                /** @description Too Many Requests */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ObjectResponseApi"];
-                        "application/json": components["schemas"]["ObjectResponseApi"];
-                        "text/json": components["schemas"]["ObjectResponseApi"];
-                    };
-                };
-                /** @description Internal Server Error */
-                500: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": {
-                            /** @example EXM-0002 */
-                            code: string;
-                            description: string;
-                            /**
-                             * Format: int32
-                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
-                             */
-                            type: number;
-                            /** @description Campo que causou o erro, quando o erro é de um campo */
-                            field?: string | null;
-                        }[];
-                        "application/json": {
-                            /** @example EXM-0002 */
-                            code: string;
-                            description: string;
-                            /**
-                             * Format: int32
-                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
-                             */
-                            type: number;
-                            /** @description Campo que causou o erro, quando o erro é de um campo */
-                            field?: string | null;
-                        }[];
-                        "text/json": {
-                            /** @example EXM-0002 */
-                            code: string;
-                            description: string;
-                            /**
-                             * Format: int32
-                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
-                             */
-                            type: number;
-                            /** @description Campo que causou o erro, quando o erro é de um campo */
-                            field?: string | null;
-                        }[];
-                    };
-                };
-                /** @description Bad Gateway */
-                502: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ObjectResponseApi"];
-                        "application/json": components["schemas"]["ObjectResponseApi"];
-                        "text/json": components["schemas"]["ObjectResponseApi"];
+                            ate?: string | null;
+                            /** @description O aviso da equipe sobre a manutenção. Pode vir nulo. */
+                            texto?: string | null;
+                        };
                     };
                 };
             };
         };
-        /** Grava o compliance do cliente. saidaBloqueiaSoMarketing é obrigatório; texto vazio volta para o padrão. Sem
-         *     modoDasPalavras, as palavras ficam como estão. personalizado sem as listas começa com a cópia do padrão (ou mantém
-         *     a lista gravada); as listas não podem ficar vazias, nem ter palavra repetida ou nas duas, e a palavra principal tem
-         *     de estar na sua lista. padrao descarta a lista personalizada. O botão Parar de receber vale em qualquer modo. */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Id do cliente (cli_, id externo ou GUID). */
-                    cliente: string;
-                };
-                cookie?: never;
-            };
-            /** @description As opções. */
-            requestBody?: {
-                content: {
-                    "application/json": components["schemas"]["SalvarComplianceRequest"];
-                    "text/json": components["schemas"]["SalvarComplianceRequest"];
-                    "application/*+json": components["schemas"]["SalvarComplianceRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ComplianceResponseResponseApi"];
-                        "application/json": components["schemas"]["ComplianceResponseResponseApi"];
-                        "text/json": components["schemas"]["ComplianceResponseResponseApi"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": {
-                            /** @example EXM-0002 */
-                            code: string;
-                            description: string;
-                            /**
-                             * Format: int32
-                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
-                             */
-                            type: number;
-                            /** @description Campo que causou o erro, quando o erro é de um campo */
-                            field?: string | null;
-                        }[];
-                        "application/json": {
-                            /** @example EXM-0002 */
-                            code: string;
-                            description: string;
-                            /**
-                             * Format: int32
-                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
-                             */
-                            type: number;
-                            /** @description Campo que causou o erro, quando o erro é de um campo */
-                            field?: string | null;
-                        }[];
-                        "text/json": {
-                            /** @example EXM-0002 */
-                            code: string;
-                            description: string;
-                            /**
-                             * Format: int32
-                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
-                             */
-                            type: number;
-                            /** @description Campo que causou o erro, quando o erro é de um campo */
-                            field?: string | null;
-                        }[];
-                    };
-                };
-                /** @description Unauthorized */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": {
-                            /** @example EXM-0002 */
-                            code: string;
-                            description: string;
-                            /**
-                             * Format: int32
-                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
-                             */
-                            type: number;
-                            /** @description Campo que causou o erro, quando o erro é de um campo */
-                            field?: string | null;
-                        }[];
-                        "application/json": {
-                            /** @example EXM-0002 */
-                            code: string;
-                            description: string;
-                            /**
-                             * Format: int32
-                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
-                             */
-                            type: number;
-                            /** @description Campo que causou o erro, quando o erro é de um campo */
-                            field?: string | null;
-                        }[];
-                        "text/json": {
-                            /** @example EXM-0002 */
-                            code: string;
-                            description: string;
-                            /**
-                             * Format: int32
-                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
-                             */
-                            type: number;
-                            /** @description Campo que causou o erro, quando o erro é de um campo */
-                            field?: string | null;
-                        }[];
-                    };
-                };
-                /** @description Forbidden */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ObjectResponseApi"];
-                        "application/json": components["schemas"]["ObjectResponseApi"];
-                        "text/json": components["schemas"]["ObjectResponseApi"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ObjectResponseApi"];
-                        "application/json": components["schemas"]["ObjectResponseApi"];
-                        "text/json": components["schemas"]["ObjectResponseApi"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ObjectResponseApi"];
-                        "application/json": components["schemas"]["ObjectResponseApi"];
-                        "text/json": components["schemas"]["ObjectResponseApi"];
-                    };
-                };
-                /** @description Unprocessable Content */
-                422: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ObjectResponseApi"];
-                        "application/json": components["schemas"]["ObjectResponseApi"];
-                        "text/json": components["schemas"]["ObjectResponseApi"];
-                    };
-                };
-                /** @description Too Many Requests */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ObjectResponseApi"];
-                        "application/json": components["schemas"]["ObjectResponseApi"];
-                        "text/json": components["schemas"]["ObjectResponseApi"];
-                    };
-                };
-                /** @description Internal Server Error */
-                500: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": {
-                            /** @example EXM-0002 */
-                            code: string;
-                            description: string;
-                            /**
-                             * Format: int32
-                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
-                             */
-                            type: number;
-                            /** @description Campo que causou o erro, quando o erro é de um campo */
-                            field?: string | null;
-                        }[];
-                        "application/json": {
-                            /** @example EXM-0002 */
-                            code: string;
-                            description: string;
-                            /**
-                             * Format: int32
-                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
-                             */
-                            type: number;
-                            /** @description Campo que causou o erro, quando o erro é de um campo */
-                            field?: string | null;
-                        }[];
-                        "text/json": {
-                            /** @example EXM-0002 */
-                            code: string;
-                            description: string;
-                            /**
-                             * Format: int32
-                             * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
-                             */
-                            type: number;
-                            /** @description Campo que causou o erro, quando o erro é de um campo */
-                            field?: string | null;
-                        }[];
-                    };
-                };
-                /** @description Bad Gateway */
-                502: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ObjectResponseApi"];
-                        "application/json": components["schemas"]["ObjectResponseApi"];
-                        "text/json": components["schemas"]["ObjectResponseApi"];
-                    };
-                };
-            };
-        };
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -14980,6 +18643,11 @@ export interface components {
             clientes?: string[] | null;
             ambiente?: components["schemas"]["Ambiente"];
         };
+        AdicionarClientesAoTemplateRequest: {
+            clientes?: string[] | null;
+            incluirNovos?: boolean | null;
+            ambiente?: components["schemas"]["Ambiente"];
+        };
         /**
          * Format: int32
          * @enum {integer}
@@ -14990,6 +18658,27 @@ export interface components {
          * @enum {integer}
          */
         Ambiente: 1 | 2;
+        AtendenteResponse: {
+            /** Format: uuid */
+            id?: string;
+            nome?: string | null;
+        };
+        AtendimentoResponse: {
+            id?: string | null;
+            estado?: string | null;
+            origem?: string | null;
+            atendente?: components["schemas"]["AtendenteResponse"];
+            motivo?: string | null;
+            /** Format: date-time */
+            abertoEm?: string;
+            /** Format: date-time */
+            assumidoEm?: string | null;
+            /** Format: date-time */
+            expiraEm?: string;
+            /** Format: date-time */
+            encerradoEm?: string | null;
+            motivoDoEncerramento?: string | null;
+        };
         AtividadeDoClienteResponse: {
             evento?: string | null;
             titulo?: string | null;
@@ -15119,6 +18808,34 @@ export interface components {
                 field?: string | null;
             }[] | null;
         };
+        ComplianceResponse: {
+            cliente?: components["schemas"]["ClienteDaMensagemResponse"];
+            saidaBloqueiaSoMarketing?: boolean;
+            textoConfirmacaoSaida?: string | null;
+            textoConfirmacaoVolta?: string | null;
+            textoSaidaPadrao?: boolean;
+            textoVoltaPadrao?: boolean;
+            palavrasDeSaida?: string[] | null;
+            palavrasDeVolta?: string[] | null;
+            modoDasPalavras?: string | null;
+            palavraPrincipalDeSaida?: string | null;
+            palavraPrincipalDeVolta?: string | null;
+        };
+        ComplianceResponseResponseApi: {
+            data?: components["schemas"]["ComplianceResponse"];
+            errors?: {
+                /** @example EXM-0002 */
+                code: string;
+                description: string;
+                /**
+                 * Format: int32
+                 * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                 */
+                type: number;
+                /** @description Campo que causou o erro, quando o erro é de um campo */
+                field?: string | null;
+            }[] | null;
+        };
         ConsultarJanelaRequest: {
             telefones?: string[] | null;
             cliente?: string | null;
@@ -15168,6 +18885,10 @@ export interface components {
          * @enum {integer}
          */
         ContagemLimite: 1 | 2;
+        ContatoDaConversaResponse: {
+            telefone?: string | null;
+            nome?: string | null;
+        };
         ContatoDetalhadoResponse: {
             contato?: components["schemas"]["ContatoResponse"];
             aceites?: components["schemas"]["AceiteResponse"][] | null;
@@ -15188,6 +18909,13 @@ export interface components {
                 /** @description Campo que causou o erro, quando o erro é de um campo */
                 field?: string | null;
             }[] | null;
+        };
+        ContatoRequest: {
+            nome?: string | null;
+            telefones?: components["schemas"]["TelefoneDoContatoRequest"][] | null;
+            emails?: string[] | null;
+            empresa?: string | null;
+            site?: string | null;
         };
         ContatoResponse: {
             telefone?: string | null;
@@ -15210,6 +18938,30 @@ export interface components {
         };
         ContatoResponsePaginacaoResponseDtoResponseApi: {
             data?: components["schemas"]["ContatoResponsePaginacaoResponseDto"];
+            errors?: {
+                /** @example EXM-0002 */
+                code: string;
+                description: string;
+                /**
+                 * Format: int32
+                 * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                 */
+                type: number;
+                /** @description Campo que causou o erro, quando o erro é de um campo */
+                field?: string | null;
+            }[] | null;
+        };
+        ConversaResponse: {
+            id?: string | null;
+            cliente?: components["schemas"]["ClienteDaMensagemResponse"];
+            numero?: components["schemas"]["NumeroDaConversaResponse"];
+            contato?: components["schemas"]["ContatoDaConversaResponse"];
+            janela?: components["schemas"]["JanelaDaConversaResponse"];
+            controle?: string | null;
+            atendimento?: components["schemas"]["AtendimentoResponse"];
+        };
+        ConversaResponseResponseApi: {
+            data?: components["schemas"]["ConversaResponse"];
             errors?: {
                 /** @example EXM-0002 */
                 code: string;
@@ -15464,6 +19216,11 @@ export interface components {
             texto?: string | null;
             botoes?: components["schemas"]["BotaoInterativoRequest"][] | null;
         };
+        JanelaDaConversaResponse: {
+            aberta?: boolean;
+            /** Format: date-time */
+            abertaAte?: string | null;
+        };
         JanelaDoContatoResponse: {
             aberta?: boolean;
             /** Format: date-time */
@@ -15574,6 +19331,9 @@ export interface components {
             nome?: string | null;
             endereco?: string | null;
         };
+        MarcarMensagemComoLidaRequest: {
+            digitando?: boolean | null;
+        };
         MensagemDoContatoResponse: {
             id?: string | null;
             direcao?: string | null;
@@ -15590,6 +19350,26 @@ export interface components {
         };
         MensagemEnfileiradaResponseResponseApi: {
             data?: components["schemas"]["MensagemEnfileiradaResponse"];
+            errors?: {
+                /** @example EXM-0002 */
+                code: string;
+                description: string;
+                /**
+                 * Format: int32
+                 * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
+                 */
+                type: number;
+                /** @description Campo que causou o erro, quando o erro é de um campo */
+                field?: string | null;
+            }[] | null;
+        };
+        MensagemLidaResponse: {
+            id?: string | null;
+            lida?: boolean;
+            digitando?: boolean;
+        };
+        MensagemLidaResponseResponseApi: {
+            data?: components["schemas"]["MensagemLidaResponse"];
             errors?: {
                 /** @example EXM-0002 */
                 code: string;
@@ -15765,6 +19545,9 @@ export interface components {
                 /** @description Campo que causou o erro, quando o erro é de um campo */
                 field?: string | null;
             }[] | null;
+        };
+        MotivoDaPassagemRequest: {
+            motivo?: string | null;
         };
         NumeroDaConversaResponse: {
             id?: string | null;
@@ -16004,6 +19787,17 @@ export interface components {
             em?: string;
             motivo?: string | null;
         };
+        SalvarComplianceRequest: {
+            saidaBloqueiaSoMarketing?: boolean;
+            textoConfirmacaoSaida?: string | null;
+            textoConfirmacaoVolta?: string | null;
+            modoDasPalavras?: string | null;
+            palavrasDeSaida?: string[] | null;
+            palavrasDeVolta?: string[] | null;
+            palavraPrincipalDeSaida?: string | null;
+            palavraPrincipalDeVolta?: string | null;
+            cliente?: string | null;
+        };
         SalvarLimiteDoClienteRequest: {
             ativo?: boolean;
             /** Format: double */
@@ -16091,6 +19885,10 @@ export interface components {
         };
         SubmeterTemplateRequest: {
             ambiente?: components["schemas"]["Ambiente"];
+        };
+        TelefoneDoContatoRequest: {
+            numero?: string | null;
+            tipo?: string | null;
         };
         TemplateDaMensagemResponse: {
             id?: string | null;
@@ -16311,79 +20109,6 @@ export interface components {
                 /** @description Campo que causou o erro, quando o erro é de um campo */
                 field?: string | null;
             }[] | null;
-        };
-        ComplianceResponse: {
-            cliente?: components["schemas"]["ClienteDaMensagemResponse"];
-            saidaBloqueiaSoMarketing?: boolean;
-            textoConfirmacaoSaida?: string | null;
-            textoConfirmacaoVolta?: string | null;
-            textoSaidaPadrao?: boolean;
-            textoVoltaPadrao?: boolean;
-            palavrasDeSaida?: string[] | null;
-            palavrasDeVolta?: string[] | null;
-            modoDasPalavras?: string | null;
-            palavraPrincipalDeSaida?: string | null;
-            palavraPrincipalDeVolta?: string | null;
-        };
-        ComplianceResponseResponseApi: {
-            data?: components["schemas"]["ComplianceResponse"];
-            errors?: {
-                /** @example EXM-0002 */
-                code: string;
-                description: string;
-                /**
-                 * Format: int32
-                 * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
-                 */
-                type: number;
-                /** @description Campo que causou o erro, quando o erro é de um campo */
-                field?: string | null;
-            }[] | null;
-        };
-        SalvarComplianceRequest: {
-            saidaBloqueiaSoMarketing?: boolean;
-            textoConfirmacaoSaida?: string | null;
-            textoConfirmacaoVolta?: string | null;
-            modoDasPalavras?: string | null;
-            palavrasDeSaida?: string[] | null;
-            palavrasDeVolta?: string[] | null;
-            palavraPrincipalDeSaida?: string | null;
-            palavraPrincipalDeVolta?: string | null;
-            cliente?: string | null;
-        };
-        ContatoRequest: {
-            nome?: string | null;
-            telefones?: components["schemas"]["TelefoneDoContatoRequest"][] | null;
-            emails?: string[] | null;
-            empresa?: string | null;
-            site?: string | null;
-        };
-        MarcarMensagemComoLidaRequest: {
-            digitando?: boolean | null;
-        };
-        MensagemLidaResponse: {
-            id?: string | null;
-            lida?: boolean;
-            digitando?: boolean;
-        };
-        MensagemLidaResponseResponseApi: {
-            data?: components["schemas"]["MensagemLidaResponse"];
-            errors?: {
-                /** @example EXM-0002 */
-                code: string;
-                description: string;
-                /**
-                 * Format: int32
-                 * @description 0 falha, 1 inesperado, 2 validação, 3 conflito, 4 não encontrado, 5 não autorizado, 6 proibido
-                 */
-                type: number;
-                /** @description Campo que causou o erro, quando o erro é de um campo */
-                field?: string | null;
-            }[] | null;
-        };
-        TelefoneDoContatoRequest: {
-            numero?: string | null;
-            tipo?: string | null;
         };
     };
     responses: never;

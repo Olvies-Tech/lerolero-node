@@ -303,6 +303,32 @@ await lero.clientes.editar('clinica-sorriso', { mostrarLeituraAoContato: true })
 </details>
 
 <details>
+<summary><b>Passar a conversa para uma pessoa da equipe e devolver</b></summary>
+
+<br>
+
+O robô não resolve: peça uma pessoa com `handoff`. Enquanto o `controle` for `humano`, não responda pela integração.
+Quando a equipe terminar, devolva com `devolver`. Número no modo Só a equipe volta `EXCV-0004`; devolver sem
+atendimento aberto volta `EXCV-0003`.
+
+```ts
+import { Erros, LeroLero, ehErro } from '@lerolero/sdk'
+
+const lero = LeroLero()
+const conversa = 'cnv_8k2m4x9q7w3e5r1t6y2u8i4o' as const
+
+await lero.conversas.handoff(conversa, { motivo: 'Cliente quer negociar o boleto vencido.' })
+
+const agora = await lero.conversas.obter(conversa)
+if (agora.sucesso && agora.dados.controle === 'humano') console.log(`com ${agora.dados.atendimento?.atendente?.nome}`)
+
+const devolvida = await lero.conversas.devolver(conversa, { motivo: 'Boleto renegociado.' })
+if (ehErro(devolvida, Erros.Conversas.JaComAutomacao)) console.log('a conversa já estava com a automação')
+```
+
+</details>
+
+<details>
 <summary><b>Opt-out: o contato pediu para sair</b></summary>
 
 <br>
@@ -537,7 +563,7 @@ if (ehErro(resultado, Erros.Mensagens.JanelaFechada)) {
 | `configuracao`   | O SDK recusou antes de chamar a API: chave fora do formato, `urlBase` sem https, id vazio, `.` ou `..`, opção inválida. |
 | `resposta_grande` | A resposta passou de `limiteDaRespostaBytes` (padrão 10 MB) e não foi lida.            |
 
-`ehDaFamilia(resultado, 'EXMT')` reconhece uma família inteira (aqui, os erros que vêm da Meta). Os 84 códigos, com o
+`ehDaFamilia(resultado, 'EXMT')` reconhece uma família inteira (aqui, os erros que vêm da Meta). Os 90 códigos, com o
 significado e o que fazer, estão em [lerolero.tech/docs/referencia/erros](https://lerolero.tech/docs/referencia/erros)
 e no `CATALOGO_DE_ERROS` do SDK.
 
@@ -545,9 +571,10 @@ e no `CATALOGO_DE_ERROS` do SDK.
 
 Numa manutenção que tira a API do ar, toda rota responde `503` com o código `EXP-0001` e o cabeçalho `Retry-After` (os
 segundos até a previsão de volta). Não é falha do seu código. Se o `Retry-After` couber no teto da espera
-(`esperaMaximaMs`), o SDK espera e repete sozinho quando é seguro; se não couber, devolve o erro na hora, com a previsão
-em `erro.manutencao`, para você agendar a nova tentativa em vez de segurar quem chamou. As mensagens dos seus contatos
-ficam guardadas na Meta e chegam quando a API voltar.
+(`esperaMaximaMs`, 30 segundos por padrão), o SDK espera e repete sozinho quando é seguro; se não couber, devolve o erro
+na hora, com a previsão em `erro.manutencao`, para você agendar a nova tentativa em vez de segurar quem chamou. As
+mensagens dos seus contatos ficam guardadas na Meta e chegam quando a API voltar. Acompanhe em
+[lerolero.tech/status](https://lerolero.tech/status).
 
 ```ts
 import { LeroLero } from '@lerolero/sdk'
@@ -599,15 +626,15 @@ você.
 
 ## O que a v1 cobre
 
-| Recurso          | Métodos                                                                | Rotas                  |
-| ---------------- | ---------------------------------------------------------------------- | ---------------------- |
-| `lero.mensagens` | `enviar`, `obter`, `cancelar`, `marcarComoLida`                        | `/v1/messages`         |
-| `lero.midias`    | `subir`, `obter`, `baixar`                                             | `/v1/media`            |
-| `lero.templates` | `criar`, `listar`, `obter`                                             | `/v1/templates`        |
-| `lero.conversas` | `janela`                                                               | `/v1/conversas/janela` |
-| `lero.optOuts`   | `adicionar`, `remover`                                                 | `/v1/opt-outs`         |
-| `lero.clientes`  | `criar`, `listar`, `obter`, `editar`, `compliance`, `salvarCompliance` | `/v1/clientes`         |
-| `lero.webhooks`  | `criar`, `listar`, `remover`, `verificar`                              | `/v1/webhooks`         |
+| Recurso          | Métodos                                                                | Rotas            |
+| ---------------- | ---------------------------------------------------------------------- | ---------------- |
+| `lero.mensagens` | `enviar`, `obter`, `cancelar`, `marcarComoLida`                        | `/v1/messages`   |
+| `lero.midias`    | `subir`, `obter`, `baixar`                                             | `/v1/media`      |
+| `lero.templates` | `criar`, `listar`, `obter`, `adicionarClientes`                        | `/v1/templates`  |
+| `lero.conversas` | `janela`, `obter`, `handoff`, `devolver`                               | `/v1/conversas`  |
+| `lero.optOuts`   | `adicionar`, `remover`                                                 | `/v1/opt-outs`   |
+| `lero.clientes`  | `criar`, `listar`, `obter`, `editar`, `compliance`, `salvarCompliance` | `/v1/clientes`   |
+| `lero.webhooks`  | `criar`, `listar`, `remover`, `verificar`                              | `/v1/webhooks`   |
 
 Qualquer outra rota da API, com a mesma chave, retentativa e resultado sem exceção, pelo `lero.rest`:
 

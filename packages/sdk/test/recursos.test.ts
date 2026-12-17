@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CHAVE_DE_TESTE, apiSimulada, erro, sucesso } from '../../../test/apoio/apiSimulada.js'
-import { LeroLero } from '../src/v1/index.js'
+import { Erros, LeroLero, ehErro } from '../src/v1/index.js'
 
 type Cliente = ReturnType<typeof LeroLero>
 
@@ -58,6 +58,39 @@ const CASOS: Caso[] = [
       metodo: 'POST',
       caminho: '/v1/conversas/janela',
       corpo: { telefones: ['+5511993185520'], cliente: 'clinica-sorriso' },
+    },
+  },
+  {
+    nome: 'conversas.obter',
+    chamar: (lero) => lero.conversas.obter('cnv_1'),
+    esperado: { metodo: 'GET', caminho: '/v1/conversas/cnv_1' },
+  },
+  {
+    nome: 'conversas.handoff com o motivo',
+    chamar: (lero) => lero.conversas.handoff('cnv_1', { motivo: 'Cliente quer negociar o boleto.' }),
+    esperado: {
+      metodo: 'POST',
+      caminho: '/v1/conversas/cnv_1/handoff',
+      corpo: { motivo: 'Cliente quer negociar o boleto.' },
+    },
+  },
+  {
+    nome: 'conversas.handoff sem motivo manda o corpo vazio',
+    chamar: (lero) => lero.conversas.handoff('cnv_1'),
+    esperado: { metodo: 'POST', caminho: '/v1/conversas/cnv_1/handoff', corpo: {} },
+  },
+  {
+    nome: 'conversas.devolver',
+    chamar: (lero) => lero.conversas.devolver('cnv_1', { motivo: 'Boleto renegociado.' }),
+    esperado: { metodo: 'POST', caminho: '/v1/conversas/cnv_1/devolver', corpo: { motivo: 'Boleto renegociado.' } },
+  },
+  {
+    nome: 'templates.adicionarClientes',
+    chamar: (lero) => lero.templates.adicionarClientes('tpl_1', { clientes: ['clinica-sorriso'], incluirNovos: true }),
+    esperado: {
+      metodo: 'POST',
+      caminho: '/v1/templates/tpl_1/clientes',
+      corpo: { clientes: ['clinica-sorriso'], incluirNovos: true },
     },
   },
   {
@@ -269,5 +302,77 @@ describe('ambiente', () => {
     expect(LeroLero({ chave: 'lero_test_x' }).ambiente).toBe('teste')
     expect(LeroLero({ chave: 'lero_live_x' }).ambiente).toBe('producao')
     expect(LeroLero({ chave: 'outra' }).ambiente).toBeNull()
+  })
+})
+
+describe('conversas: handoff e devolução', () => {
+  const conversa = {
+    id: 'cnv_1',
+    cliente: null,
+    numero: { id: 'num_1', telefone: '+5511984213307' },
+    contato: { telefone: '+5511993185520', nome: 'Ana' },
+    janela: { aberta: true, abertaAte: '2026-12-17T10:00:00+00:00' },
+    controle: 'automacao',
+    atendimento: {
+      id: 'atd_1',
+      estado: 'aguardando_humano',
+      origem: 'integracao',
+      atendente: null,
+      motivo: 'Cliente quer negociar o boleto.',
+      abertoEm: '2026-12-16T10:00:00+00:00',
+      assumidoEm: null,
+      expiraEm: '2026-12-17T10:00:00+00:00',
+      encerradoEm: null,
+      motivoDoEncerramento: null,
+    },
+  }
+
+  it('o handoff devolve a conversa com o atendimento aguardando uma pessoa', async () => {
+    const api = apiSimulada({ status: 200, corpo: sucesso(conversa) })
+    const lero = LeroLero({ chave: CHAVE_DE_TESTE, efeitos: api.efeitos })
+
+    const resultado = await lero.conversas.handoff('cnv_1', { motivo: 'Cliente quer negociar o boleto.' })
+
+    if (!resultado.sucesso) throw new Error('o handoff deveria dar certo')
+    expect(resultado.dados.atendimento?.estado).toBe('aguardando_humano')
+    expect(resultado.dados.controle).toBe('automacao')
+  })
+
+  it('devolver sem atendimento aberto volta EXCV-0003, sem lançar', async () => {
+    const api = apiSimulada({ status: 409, corpo: erro('EXCV-0003', 'Esta conversa já está com a automação.', 3) })
+    const lero = LeroLero({ chave: CHAVE_DE_TESTE, efeitos: api.efeitos })
+
+    const resultado = await lero.conversas.devolver('cnv_1')
+
+    expect(resultado.sucesso).toBe(false)
+    expect(ehErro(resultado, Erros.Conversas.JaComAutomacao)).toBe(true)
+    expect(resultado.erro).toMatchObject({ status: 409, code: 'EXCV-0003' })
+  })
+
+  it('conversa de outro cliente volta EXCV-0001 (404)', async () => {
+    const api = apiSimulada({ status: 404, corpo: erro('EXCV-0001', 'Conversa não encontrada.', 4) })
+    const lero = LeroLero({ chave: CHAVE_DE_TESTE, efeitos: api.efeitos })
+
+    const resultado = await lero.conversas.obter('cnv_outra')
+
+    expect(resultado.erro).toMatchObject({ categoria: 'nao_encontrado', status: 404, code: 'EXCV-0001' })
+  })
+})
+
+describe('templates.adicionarClientes', () => {
+  it('conta direta volta EXA-0005 (403), sem lançar', async () => {
+    const api = apiSimulada({
+      status: 403,
+      corpo: erro(
+        'EXA-0005',
+        'A conta direta tem um cliente só. Para cadastrar clientes, a conta precisa ser uma revenda: fale com a gente.',
+        6,
+      ),
+    })
+    const lero = LeroLero({ chave: CHAVE_DE_TESTE, efeitos: api.efeitos })
+
+    const resultado = await lero.templates.adicionarClientes('tpl_1', { clientes: ['clinica-sorriso'] })
+
+    expect(resultado.erro).toMatchObject({ status: 403, code: 'EXA-0005' })
   })
 })

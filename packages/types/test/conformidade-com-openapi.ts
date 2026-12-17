@@ -3,9 +3,12 @@
 // OpenAPI da API marca tudo como opcional e anulável; se a API renomear, tirar ou mudar o tipo de um campo, isto quebra.
 import type {
   AchadoDoRevisor,
+  AdicaoDeClientesAoTemplate,
+  AtendimentoDaConversa,
   CartaoDeContato,
   Cliente,
   ComplianceDoCliente,
+  Conversa,
   EdicaoDoCliente,
   Envio,
   EventoDaLinhaDoTempo,
@@ -21,6 +24,7 @@ import type {
   NovoTemplate,
   NovoWebhook,
   OptOut,
+  PassagemDaConversa,
   PedidoDeLeitura,
   ResumoDoCliente,
   TelefoneDoCartao,
@@ -81,6 +85,10 @@ type Respostas = [
   Confere<MesmosCampos<Esquemas['WebhookEndpointResponse'], Webhook>>,
   Confere<CabeNoGerado<Esquemas['WebhookEndpointResponse'], Webhook>>,
   Confere<MesmosCampos<Esquemas['WebhookComSegredoResponse'], WebhookCriado>>,
+  Confere<MesmosCampos<Esquemas['ConversaResponse'], Conversa>>,
+  Confere<CabeNoGerado<Esquemas['ConversaResponse'], Conversa>>,
+  Confere<MesmosCampos<Esquemas['AtendimentoResponse'], AtendimentoDaConversa>>,
+  Confere<CabeNoGerado<Esquemas['AtendimentoResponse'], AtendimentoDaConversa>>,
 ]
 
 type Pedidos = [
@@ -101,6 +109,11 @@ type Pedidos = [
   Confere<CabeNoGerado<Esquemas['SalvarComplianceRequest'], NovoCompliance>>,
   Confere<MesmosCampos<Esquemas['CriarWebhookRequest'], NovoWebhook>>,
   Confere<CabeNoGerado<Esquemas['CriarWebhookRequest'], NovoWebhook>>,
+  Confere<MesmosCampos<Esquemas['MotivoDaPassagemRequest'], PassagemDaConversa>>,
+  Confere<CabeNoGerado<Esquemas['MotivoDaPassagemRequest'], PassagemDaConversa>>,
+  // ambiente: só o painel usa, para rascunho; a integração não manda.
+  Confere<MesmosCampos<Omit<Esquemas['AdicionarClientesAoTemplateRequest'], 'ambiente'>, AdicaoDeClientesAoTemplate>>,
+  Confere<CabeNoGerado<Esquemas['AdicionarClientesAoTemplateRequest'], AdicaoDeClientesAoTemplate>>,
 ]
 
 export type Conformidade = [Respostas, Pedidos]
